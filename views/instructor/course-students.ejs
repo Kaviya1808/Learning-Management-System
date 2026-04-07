@@ -1,0 +1,89 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <a href="/instructor/courses" class="btn btn-outline" style="margin-bottom:12px;"><i class="bi-arrow-left"></i> Back to Courses</a>
+          <h1 class="page-title"><%= course.title %></h1>
+          <p class="page-subtitle"><%= enrollments.length %> student(s) enrolled</p>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <% const active = enrollments.filter(e=>e.status==='active').length;
+           const completed = enrollments.filter(e=>e.status==='completed').length;
+           const avgProg = enrollments.length ? Math.round(enrollments.reduce((s,e)=>s+e.progress,0)/enrollments.length) : 0; %>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--primary);"><%= enrollments.length %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Total Enrolled</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--success);"><%= completed %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Completed</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--info);"><%= active %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Active</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--accent);"><%= avgProg %>%</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Avg Progress</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 style="font-size:1rem;margin:0;">Student Roster</h3></div>
+        <% if (enrollments.length === 0) { %>
+          <div style="text-align:center;padding:48px;color:var(--text-muted);">
+            <i class="bi-people" style="font-size:3rem;display:block;margin-bottom:12px;opacity:0.3;"></i>
+            <p>No students enrolled yet.</p>
+          </div>
+        <% } else { %>
+          <div style="overflow-x:auto;">
+            <table class="table">
+              <thead><tr>
+                <th>Student</th><th>Email</th><th>Enrolled</th><th>Progress</th><th>Status</th><th>Last Active</th>
+              </tr></thead>
+              <tbody>
+                <% enrollments.forEach(en => { %>
+                  <tr>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:34px;height:34px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.8rem;flex-shrink:0;">
+                          <%= en.student?.name?.charAt(0)?.toUpperCase() || '?' %>
+                        </div>
+                        <span style="font-weight:600;font-size:0.875rem;"><%= en.student?.name %></span>
+                      </div>
+                    </td>
+                    <td style="font-size:0.85rem;color:var(--text-muted);"><%= en.student?.email %></td>
+                    <td style="font-size:0.85rem;"><%= new Date(en.enrolledAt).toLocaleDateString() %></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="flex:1;background:var(--gray-200);border-radius:99px;height:6px;overflow:hidden;min-width:60px;">
+                          <div style="width:<%= en.progress %>%;height:100%;background:<%= en.progress>=100?'var(--success)':en.progress>=50?'var(--primary)':'var(--warning)' %>;border-radius:99px;"></div>
+                        </div>
+                        <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);"><%= en.progress %>%</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge badge-<%= en.status==='completed'?'success':en.status==='active'?'info':'secondary' %>" style="font-size:0.75rem;">
+                        <%= en.status.charAt(0).toUpperCase()+en.status.slice(1) %>
+                      </span>
+                    </td>
+                    <td style="font-size:0.85rem;color:var(--text-muted);"><%= en.lastAccessed ? new Date(en.lastAccessed).toLocaleDateString() : 'Never' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

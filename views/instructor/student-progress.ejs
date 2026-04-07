@@ -1,0 +1,125 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><%= enrollment.student.name %></h1>
+          <p class="page-subtitle">Progress in "<%= course.title %>"</p>
+        </div>
+        <a href="/instructor/courses/<%= course._id %>/students" class="btn btn-outline"><i class="bi-arrow-left"></i> Back to Students</a>
+      </div>
+
+      <!-- Overview Card -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:2.2rem;font-weight:800;color:var(--primary);"><%= enrollment.progress %>%</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Course Progress</div>
+          <div style="background:var(--gray-200);border-radius:99px;height:6px;margin-top:8px;overflow:hidden;">
+            <div style="width:<%= enrollment.progress %>%;height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:99px;"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:2.2rem;font-weight:800;color:var(--accent);"><%= enrollment.completedMaterials ? enrollment.completedMaterials.length : 0 %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Materials Done</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:2.2rem;font-weight:800;color:<%= enrollment.status==='completed'?'var(--success)':'var(--warning)' %>;">
+            <%= enrollment.status === 'completed' ? '✓' : enrollment.status === 'active' ? '▶' : '—' %>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;text-transform:capitalize;"><%= enrollment.status %></div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;">
+          <div style="font-size:0.95rem;font-weight:700;color:var(--dark);">
+            <%= enrollment.lastAccessed ? new Date(enrollment.lastAccessed).toLocaleDateString() : 'Never' %>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Last Active</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <!-- Assignments -->
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:1rem;margin:0;">Assignments</h3></div>
+          <div style="padding:0;">
+            <% if (!assignmentData.length) { %>
+              <div style="padding:24px;text-align:center;color:var(--text-muted);font-size:0.875rem;">No assignments for this course</div>
+            <% } %>
+            <% assignmentData.forEach(a => { %>
+              <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+                <div style="width:32px;height:32px;border-radius:8px;background:<%= a.submission && a.submission.status==='graded'?'var(--success)':a.submission?'var(--accent)':'var(--gray-200)' %>22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <i class="bi-clipboard2-<%= a.submission && a.submission.status==='graded'?'check':'fill' %>" style="color:<%= a.submission && a.submission.status==='graded'?'var(--success)':a.submission?'var(--accent)':'var(--gray-400)' %>;"></i>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:0.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= a.title %></div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">Due: <%= a.dueDate ? new Date(a.dueDate).toLocaleDateString() : 'No due date' %></div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <% if (a.submission && a.submission.status === 'graded') { %>
+                    <div style="font-weight:700;color:var(--success);font-size:0.9rem;"><%= a.submission.grade %>/<%= a.maxPoints %></div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);"><%= Math.round(a.submission.grade/a.maxPoints*100) %>%</div>
+                  <% } else if (a.submission) { %>
+                    <span class="badge badge-warning" style="font-size:0.7rem;"><%= a.submission.status %></span>
+                  <% } else { %>
+                    <span class="badge badge-secondary" style="font-size:0.7rem;">Not submitted</span>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Quizzes -->
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:1rem;margin:0;">Quizzes</h3></div>
+          <div style="padding:0;">
+            <% if (!quizData.length) { %>
+              <div style="padding:24px;text-align:center;color:var(--text-muted);font-size:0.875rem;">No quizzes for this course</div>
+            <% } %>
+            <% quizData.forEach(q => { %>
+              <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+                <div style="width:32px;height:32px;border-radius:8px;background:var(--secondary)22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <i class="bi-patch-question-fill" style="color:var(--secondary);"></i>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:0.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= q.title %></div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);"><%= q.attempts.length %> attempt<%= q.attempts.length !== 1 ? 's' : '' %> · Passing: <%= q.passingScore %>%</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <% const bestAttempt = q.attempts.sort((a,b)=>b.percentage-a.percentage)[0]; %>
+                  <% if (bestAttempt) { %>
+                    <div style="font-weight:700;color:<%= bestAttempt.passed?'var(--success)':'var(--danger)' %>;font-size:0.9rem;"><%= bestAttempt.percentage %>%</div>
+                    <span class="badge badge-<%= bestAttempt.passed?'success':'danger' %>" style="font-size:0.65rem;">Best</span>
+                  <% } else { %>
+                    <span class="badge badge-secondary" style="font-size:0.7rem;">No attempts</span>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enrollment Details -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header"><h3 style="font-size:1rem;margin:0;">Enrollment Details</h3></div>
+        <div class="card-body">
+          <div style="display:flex;gap:32px;flex-wrap:wrap;font-size:0.875rem;">
+            <div><span style="color:var(--text-muted);">Enrolled:</span> <strong><%= new Date(enrollment.enrolledAt || enrollment.createdAt).toLocaleDateString() %></strong></div>
+            <div><span style="color:var(--text-muted);">Email:</span> <strong><%= enrollment.student.email %></strong></div>
+            <% if (enrollment.completedAt) { %>
+              <div><span style="color:var(--text-muted);">Completed:</span> <strong><%= new Date(enrollment.completedAt).toLocaleDateString() %></strong></div>
+            <% } %>
+            <% if (enrollment.finalGrade) { %>
+              <div><span style="color:var(--text-muted);">Final Grade:</span> <strong style="color:var(--success);"><%= enrollment.finalGrade %>%</strong></div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,148 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Course Management</h1>
+          <p class="page-subtitle"><%= courses.length %> courses total</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body">
+          <form action="/admin/courses" method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div>
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Status</label>
+              <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="draft" <%= filters.status==='draft'?'selected':'' %>>Draft</option>
+                <option value="published" <%= filters.status==='published'?'selected':'' %>>Published</option>
+                <option value="archived" <%= filters.status==='archived'?'selected':'' %>>Archived</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Category</label>
+              <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                <% categories.forEach(c => { %>
+                  <option value="<%= c %>" <%= filters.category===c?'selected':'' %>><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <% if (filters.status || filters.category) { %>
+              <a href="/admin/courses" class="btn btn-outline">Clear</a>
+            <% } %>
+          </form>
+        </div>
+      </div>
+
+      <!-- Courses Table -->
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <table class="table">
+            <thead><tr>
+              <th>Course</th><th>Instructor</th><th>Category</th><th>Students</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+              <% courses.forEach(c => { %>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
+                        <%= c.category==='Technology'?'💻':c.category==='Business'?'📊':c.category==='Design'?'🎨':c.category==='Marketing'?'📢':'📚' %>
+                      </div>
+                      <div style="min-width:0;">
+                        <div style="font-weight:600;font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;"><%= c.title %></div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);"><%= c.level %></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="font-size:0.875rem;">
+                    <% if (c.instructor) { %>
+                      <div style="font-weight:500;"><%= c.instructor.name %></div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);"><%= c.instructor.email %></div>
+                    <% } else { %>
+                      <span class="badge badge-warning" style="font-size:0.7rem;">Unassigned</span>
+                    <% } %>
+                  </td>
+                  <td><span class="badge badge-info" style="font-size:0.7rem;"><%= c.category %></span></td>
+                  <td style="font-weight:600;"><%= c.studentCount || 0 %></td>
+                  <td>
+                    <span class="badge badge-<%= c.status==='published'?'success':c.status==='draft'?'secondary':'warning' %>">
+                      <%= c.status %>
+                    </span>
+                  </td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button onclick="openAssignModal('<%= c._id %>', this)"
+                        data-title="<%= c.title %>"
+                        class="btn btn-sm btn-outline" title="Assign Instructor">
+                        <i class="bi-person-gear"></i> Assign
+                      </button>
+                      <form method="POST" action="/admin/courses/<%= c._id %>/toggle-status" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline"
+                          style="color:<%= c.status==='published'?'var(--warning)':'var(--success)' %>;"
+                          title="<%= c.status==='published'?'Archive':'Publish' %>">
+                          <i class="bi-<%= c.status==='published'?'archive':'eye' %>"></i>
+                        </button>
+                      </form>
+                      <form method="POST" action="/admin/courses/<%= c._id %>?_method=DELETE" style="display:inline;"
+                        onsubmit="return confirm('Delete this course permanently?')">
+                        <button type="submit" class="btn btn-sm" style="background:var(--danger);color:#fff;border:none;padding:6px 10px;border-radius:6px;">
+                          <i class="bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+              <% if (!courses.length) { %>
+                <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">No courses found</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+
+<!-- Assign Instructor Modal -->
+<div id="assignModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="font-size:1.1rem;margin:0;">Assign Instructor</h3>
+      <button onclick="document.getElementById('assignModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
+    </div>
+    <p id="assignCourseTitle" style="color:var(--text-muted);font-size:0.875rem;margin-bottom:16px;"></p>
+    <form id="assignForm" method="POST">
+      <div class="form-group">
+        <label class="form-label">Select Instructor</label>
+        <select name="instructorId" class="form-control" required>
+          <option value="">Choose instructor...</option>
+          <% instructors.forEach(i => { %>
+            <option value="<%= i._id %>"><%= i.name %> — <%= i.email %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary">Assign</button>
+        <button type="button" onclick="document.getElementById('assignModal').style.display='none'" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function openAssignModal(courseId, btn) {
+  document.getElementById('assignForm').action = '/admin/courses/' + courseId + '/assign';
+  document.getElementById('assignCourseTitle').textContent = btn.getAttribute('data-title');
+  document.getElementById('assignModal').style.display = 'flex';
+}
+</script>
+</body></html>

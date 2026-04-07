@@ -1,0 +1,141 @@
+<%- include('../shared/head') %>
+<style>
+  .quiz-container { max-width: 800px; margin: 0 auto; padding: 32px 16px; }
+  .question-card { background: #fff; border-radius: 14px; padding: 28px; margin-bottom: 20px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); transition: border-color 0.2s; }
+  .question-card.answered { border-left-color: var(--success); }
+  .option-label { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; border: 2px solid var(--border); cursor: pointer; margin-bottom: 8px; transition: all 0.15s; font-size: 0.9rem; }
+  .option-label:hover { border-color: var(--primary); background: var(--primary-light); }
+  .option-label input[type=radio]:checked + span { color: var(--primary); font-weight: 600; }
+  input[type=radio]:checked ~ .option-label, .option-label:has(input:checked) { border-color: var(--primary); background: var(--primary-light); }
+  .timer { background: linear-gradient(135deg, var(--dark), var(--dark-2)); color: #fff; border-radius: 12px; padding: 16px 20px; text-align: center; position: sticky; top: 16px; z-index: 10; }
+  .timer.warning { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+  .timer-val { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+
+<div style="background:var(--gray-100);min-height:100vh;">
+  <!-- Topbar -->
+  <div style="background:#fff;padding:12px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;">
+    <div>
+      <div style="font-weight:700;font-size:1rem;"><%= quiz.title %></div>
+      <div style="font-size:0.8rem;color:var(--text-muted);"><%= quiz.course?.title %></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div id="answeredCount" style="font-size:0.85rem;color:var(--text-muted);">0 / <%= quiz.questions.length %> answered</div>
+      <button onclick="submitQuiz()" class="btn btn-primary"><i class="bi-check-circle"></i> Submit Quiz</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 260px;gap:24px;max-width:1100px;margin:0 auto;padding:24px 16px;">
+    <!-- Questions -->
+    <div>
+      <form id="quizForm" method="POST" action="/student/quizzes/<%= quiz._id %>/submit">
+        <input type="hidden" name="timeSpent" id="timeSpent" value="0">
+        <% quiz.questions.forEach((q, i) => { %>
+          <div class="question-card" id="qcard-<%= i %>">
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;">
+              <div style="background:var(--primary);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;flex-shrink:0;"><%= i+1 %></div>
+              <p style="font-size:0.95rem;line-height:1.6;margin:0;font-weight:500;"><%= q.question %></p>
+            </div>
+
+            <% if (q.type === 'multiple-choice') { %>
+              <% q.options.forEach((opt, oi) => { %>
+                <label class="option-label" onclick="markAnswered(<%= i %>)">
+                  <input type="radio" name="answers[<%= q._id %>]" value="<%= opt.text %>" style="accent-color:var(--primary);">
+                  <span><%= opt.text %></span>
+                </label>
+              <% }) %>
+            <% } else if (q.type === 'true-false') { %>
+              <label class="option-label" onclick="markAnswered(<%= i %>)">
+                <input type="radio" name="answers[<%= q._id %>]" value="true" style="accent-color:var(--primary);">
+                <span>True</span>
+              </label>
+              <label class="option-label" onclick="markAnswered(<%= i %>)">
+                <input type="radio" name="answers[<%= q._id %>]" value="false" style="accent-color:var(--primary);">
+                <span>False</span>
+              </label>
+            <% } else { %>
+              <textarea name="answers[<%= q._id %>]" class="form-control" rows="3"
+                placeholder="Type your answer..."
+                oninput="markAnswered(<%= i %>)"
+                style="font-size:0.9rem;resize:vertical;"></textarea>
+            <% } %>
+          </div>
+        <% }) %>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem;">
+          <i class="bi-check-circle-fill"></i> Submit Quiz
+        </button>
+      </form>
+    </div>
+
+    <!-- Sidebar: Timer + Navigation -->
+    <div>
+      <div class="timer" id="timerBlock">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;opacity:0.7;margin-bottom:4px;">Time Remaining</div>
+        <div class="timer-val" id="timerDisplay"><%= quiz.duration %>:00</div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header" style="font-size:0.85rem;font-weight:600;">Question Navigator</div>
+        <div class="card-body" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+          <% quiz.questions.forEach((q, i) => { %>
+            <button onclick="scrollToQuestion(<%= i %>)"
+              id="nav-<%= i %>"
+              style="padding:8px;border:2px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:0.8rem;font-weight:600;transition:all 0.15s;">
+              <%= i+1 %>
+            </button>
+          <% }) %>
+        </div>
+        <div style="padding:12px 16px;font-size:0.75rem;color:var(--text-muted);display:flex;gap:12px;">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--success);border-radius:3px;display:inline-block;"></span> Answered</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--border);border-radius:3px;display:inline-block;"></span> Unanswered</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let totalSeconds = <%= quiz.duration %> * 60;
+let elapsed = 0;
+const timerDisplay = document.getElementById('timerDisplay');
+const timerBlock = document.getElementById('timerBlock');
+const answered = new Set();
+
+const tick = setInterval(() => {
+  totalSeconds--;
+  elapsed++;
+  document.getElementById('timeSpent').value = elapsed;
+
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  timerDisplay.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+  if (totalSeconds <= 60) timerBlock.classList.add('warning');
+  if (totalSeconds <= 0) {
+    clearInterval(tick);
+    submitQuiz();
+  }
+}, 1000);
+
+function markAnswered(i) {
+  answered.add(i);
+  document.getElementById('qcard-' + i)?.classList.add('answered');
+  const navBtn = document.getElementById('nav-' + i);
+  if (navBtn) { navBtn.style.background = 'var(--success)'; navBtn.style.color = '#fff'; navBtn.style.borderColor = 'var(--success)'; }
+  document.getElementById('answeredCount').textContent = answered.size + ' / <%= quiz.questions.length %> answered';
+}
+
+function scrollToQuestion(i) {
+  document.getElementById('qcard-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function submitQuiz() {
+  clearInterval(tick);
+  if (answered.size < <%= quiz.questions.length %>) {
+    const unanswered = <%= quiz.questions.length %> - answered.size;
+    if (!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+  }
+  document.getElementById('quizForm').submit();
+}
+</script>
+</body></html>

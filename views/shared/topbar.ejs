@@ -1,0 +1,64 @@
+<!-- Mobile sidebar overlay -->
+<div id="sidebarOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:998;display:none;opacity:0;transition:opacity 0.3s"
+  onclick="closeSidebar()"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+      <i class="bi-list"></i>
+    </button>
+    <span class="topbar-title"><%= typeof title !== 'undefined' ? title : '' %></span>
+  </div>
+  <div class="topbar-right" style="display:flex;align-items:center;gap:10px;">
+
+    <!-- Flash alerts -->
+    <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+      <div class="alert alert-success" data-auto-dismiss style="margin:0;padding:7px 14px;font-size:0.8rem;">
+        <i class="bi-check-circle-fill"></i> <%= success[0] %>
+      </div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+      <div class="alert alert-danger" data-auto-dismiss style="margin:0;padding:7px 14px;font-size:0.8rem;">
+        <i class="bi-exclamation-circle-fill"></i> <%= error[0] %>
+      </div>
+    <% } %>
+
+    <% if (user) { %>
+      <!-- Notification Bell -->
+      <a href="/notifications" style="position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--gray-100);color:var(--text);text-decoration:none;" title="Notifications">
+        <i class="bi-bell-fill" style="font-size:1rem;"></i>
+        <% if (unreadNotifications > 0) { %>
+          <span id="notifBadge" style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;background:var(--danger);color:#fff;font-size:0.6rem;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px;"><%= unreadNotifications %></span>
+        <% } %>
+      </a>
+
+      <!-- User Avatar + Name -->
+      <a href="/profile" style="display:flex;align-items:center;gap:8px;text-decoration:none;" title="My Profile">
+        <div style="text-align:right;">
+          <div style="font-size:0.82rem;font-weight:600;color:var(--dark);line-height:1.1;"><%= user.name.split(' ')[0] %></div>
+          <div style="font-size:0.7rem;color:var(--text-muted);text-transform:capitalize;line-height:1.1;"><%= user.role %></div>
+        </div>
+        <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+          <%= user.name.charAt(0).toUpperCase() %>
+        </div>
+      </a>
+    <% } %>
+  </div>
+</header>
+
+<script>
+function toggleSidebar() {
+  const s = document.querySelector('.sidebar');
+  const o = document.getElementById('sidebarOverlay');
+  s.classList.toggle('open');
+  if (s.classList.contains('open')) { o.style.display='block'; setTimeout(()=>o.style.opacity='1',10); }
+  else { o.style.opacity='0'; setTimeout(()=>o.style.display='none',300); }
+}
+function closeSidebar() {
+  const s = document.querySelector('.sidebar');
+  const o = document.getElementById('sidebarOverlay');
+  s.classList.remove('open');
+  o.style.opacity='0';
+  setTimeout(()=>o.style.display='none',300);
+}
+</script>

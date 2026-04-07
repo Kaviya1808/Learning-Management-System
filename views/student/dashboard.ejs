@@ -1,0 +1,130 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+
+    <div class="page-content">
+      <!-- Hero Welcome -->
+      <div class="welcome-banner" style="background:linear-gradient(135deg,#1e293b 0%,#1d4ed8 60%,#7c3aed 100%);border-radius:16px;padding:32px 36px;margin-bottom:28px;color:#fff;position:relative;overflow:hidden;">
+        <div style="position:absolute;right:-20px;top:-20px;width:180px;height:180px;background:rgba(255,255,255,0.06);border-radius:50%;"></div>
+        <div style="position:absolute;right:60px;bottom:-40px;width:100px;height:100px;background:rgba(255,255,255,0.04);border-radius:50%;"></div>
+        <h1 style="font-family:var(--font-display);font-size:1.9rem;margin-bottom:6px;">Welcome back, <%= user.name.split(' ')[0] %>! 👋</h1>
+        <p style="opacity:0.8;margin-bottom:20px;font-size:0.95rem;">Keep learning — you're doing great. Track your progress below.</p>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;min-width:120px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.totalEnrolled %></div>
+            <div style="opacity:0.75;font-size:0.8rem;margin-top:2px;">Courses Enrolled</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;min-width:120px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.totalCompleted %></div>
+            <div style="opacity:0.75;font-size:0.8rem;margin-top:2px;">Completed</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;min-width:120px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.avgProgress %>%</div>
+            <div style="opacity:0.75;font-size:0.8rem;margin-top:2px;">Avg Progress</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;min-width:120px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.certificates %></div>
+            <div style="opacity:0.75;font-size:0.8rem;margin-top:2px;">Certificates</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;">
+        <!-- My Courses -->
+        <div>
+          <div class="card">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="font-size:1.1rem;margin:0;">My Courses</h3>
+              <a href="/student/courses" class="btn btn-sm btn-outline">Browse More</a>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <% if (enrollments.length === 0) { %>
+                <div style="text-align:center;padding:48px 24px;color:var(--text-muted);">
+                  <i class="bi-journal-bookmark" style="font-size:3rem;display:block;margin-bottom:12px;opacity:0.4;"></i>
+                  <p>You haven't enrolled in any courses yet.</p>
+                  <a href="/student/courses" class="btn btn-primary" style="margin-top:12px;">Browse Courses</a>
+                </div>
+              <% } else { %>
+                <% enrollments.forEach(en => { %>
+                  <% if (en.course) { %>
+                  <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border);">
+                    <div style="width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">
+                      <%= en.course.category === 'Technology' ? '💻' : en.course.category === 'Business' ? '📊' : en.course.category === 'Design' ? '🎨' : '📚' %>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= en.course.title %></div>
+                      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;"><%= en.course.category %></div>
+                      <div style="background:var(--gray-200);border-radius:99px;height:6px;overflow:hidden;">
+                        <div style="background:linear-gradient(90deg,var(--primary),var(--secondary));height:100%;width:<%= en.progress %>%;transition:width 0.5s;border-radius:99px;"></div>
+                      </div>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0;">
+                      <div style="font-weight:700;color:var(--primary);font-size:0.95rem;"><%= en.progress %>%</div>
+                      <a href="/student/courses/<%= en.course._id %>/learn" class="btn btn-sm btn-primary" style="margin-top:4px;">Continue</a>
+                    </div>
+                  </div>
+                  <% } %>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Panels -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Upcoming Assignments -->
+          <div class="card">
+            <div class="card-header"><h3 style="font-size:1rem;margin:0;">📋 Upcoming Assignments</h3></div>
+            <div class="card-body" style="padding:0;">
+              <% if (upcomingAssignments.length === 0) { %>
+                <p style="padding:16px 20px;color:var(--text-muted);font-size:0.875rem;">No upcoming assignments.</p>
+              <% } else { %>
+                <% upcomingAssignments.forEach(a => { %>
+                  <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <div style="font-weight:500;font-size:0.875rem;"><%= a.title %></div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);"><%= a.course?.title %></div>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0;">
+                      <% const daysLeft = Math.ceil((new Date(a.dueDate) - new Date()) / (1000*60*60*24)); %>
+                      <span class="badge <%= daysLeft <= 2 ? 'badge-danger' : daysLeft <= 5 ? 'badge-warning' : 'badge-info' %>" style="font-size:0.7rem;">
+                        <%= daysLeft %>d left
+                      </span>
+                    </div>
+                  </div>
+                <% }) %>
+                <a href="/student/assignments" style="display:block;text-align:center;padding:12px;font-size:0.8rem;color:var(--primary);">View All →</a>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Recent Quizzes -->
+          <div class="card">
+            <div class="card-header"><h3 style="font-size:1rem;margin:0;">🧠 Recent Quizzes</h3></div>
+            <div class="card-body" style="padding:0;">
+              <% if (recentQuizzes.length === 0) { %>
+                <p style="padding:16px 20px;color:var(--text-muted);font-size:0.875rem;">No quizzes available yet.</p>
+              <% } else { %>
+                <% recentQuizzes.forEach(q => { %>
+                  <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <div style="font-weight:500;font-size:0.875rem;"><%= q.title %></div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);"><%= q.questions?.length %> questions · <%= q.duration %>min</div>
+                    </div>
+                    <a href="/student/quizzes/<%= q._id %>/take" class="btn btn-sm btn-outline" style="font-size:0.75rem;">Take</a>
+                  </div>
+                <% }) %>
+                <a href="/student/quizzes" style="display:block;text-align:center;padding:12px;font-size:0.8rem;color:var(--primary);">View All →</a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

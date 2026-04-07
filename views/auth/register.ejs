@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | EduLearn LMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; min-height: 100vh; display: flex; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .auth-wrap { display: flex; flex: 1; min-height: 100vh; }
+
+    /* LEFT PANEL */
+    .auth-left {
+      flex: 1;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 60px 40px;
+      position: relative; overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 70%, rgba(124,58,237,.2) 0%, transparent 55%),
+                  radial-gradient(ellipse at 70% 20%, rgba(37,99,235,.2) 0%, transparent 55%);
+    }
+    .auth-left-inner { position: relative; z-index: 1; max-width: 380px; width: 100%; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; }
+    .brand-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .brand-name { font-size: 1.5rem; font-weight: 700; color: #fff; letter-spacing: -.02em; }
+    .panel-title { font-size: 2rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 14px; }
+    .panel-title span { color: #a78bfa; }
+    .panel-desc { color: rgba(255,255,255,.55); font-size: .95rem; line-height: 1.7; margin-bottom: 32px; }
+    .role-cards { display: flex; flex-direction: column; gap: 12px; }
+    .role-card {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .role-card-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .role-card-title { color: #fff; font-weight: 600; font-size: .9rem; margin-bottom: 3px; }
+    .role-card-desc { color: rgba(255,255,255,.45); font-size: .78rem; line-height: 1.5; }
+
+    /* RIGHT PANEL */
+    .auth-right {
+      width: 520px; background: #fff;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 48px 48px;
+      overflow-y: auto;
+    }
+    .form-head { margin-bottom: 28px; }
+    .form-head h1 { font-size: 1.75rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; letter-spacing: -.02em; }
+    .form-head p { color: #64748b; font-size: .9rem; }
+
+    /* Role selector */
+    .role-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+    .role-radio { display: none; }
+    .role-label {
+      display: flex; align-items: center; gap: 10px;
+      padding: 13px 14px; border: 2px solid #e2e8f0; border-radius: 10px;
+      cursor: pointer; font-size: .875rem; font-weight: 600; color: #475569;
+      transition: all .15s; user-select: none;
+    }
+    .role-label:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+    .role-radio:checked + .role-label {
+      border-color: #2563eb; background: #eff6ff; color: #1d4ed8;
+    }
+    .role-emoji { font-size: 1.3rem; }
+
+    /* Alert */
+    .alert {
+      padding: 12px 16px; border-radius: 8px; margin-bottom: 18px;
+      font-size: .875rem; display: flex; align-items: flex-start; gap: 10px;
+    }
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    label.lbl { display: block; font-size: .85rem; font-weight: 600; color: #1e293b; margin-bottom: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #e2e8f0; border-radius: 8px;
+      font-size: .9rem; font-family: inherit; color: #1e293b;
+      background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    input::placeholder { color: #cbd5e1; }
+    .hint { font-size: .75rem; color: #94a3b8; margin-top: 4px; }
+
+    .btn-submit {
+      width: 100%; padding: 13px;
+      background: #2563eb; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: .95rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; transition: background .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { background: #1d4ed8; }
+
+    .form-footer { text-align: center; margin-top: 20px; font-size: .875rem; color: #64748b; }
+    .form-footer a { font-weight: 600; }
+    .back-link { display: block; text-align: center; margin-top: 10px; font-size: .8rem; color: #94a3b8; }
+
+    @media (max-width: 960px) {
+      .auth-left { display: none; }
+      .auth-right { width: 100%; max-width: 520px; margin: auto; }
+    }
+    @media (max-width: 480px) {
+      .auth-right { padding: 28px 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+
+  <!-- LEFT: Branding -->
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <span class="brand-name">EduLearn LMS</span>
+      </div>
+      <h2 class="panel-title">Start Your <span>Learning Journey</span></h2>
+      <p class="panel-desc">Join thousands of students and instructors. Create your free account in under a minute.</p>
+      <div class="role-cards">
+        <div class="role-card">
+          <div class="role-card-icon">🎓</div>
+          <div>
+            <div class="role-card-title">Join as Student</div>
+            <div class="role-card-desc">Enroll in courses, submit assignments, take quizzes, earn certificates</div>
+          </div>
+        </div>
+        <div class="role-card">
+          <div class="role-card-icon">👨‍🏫</div>
+          <div>
+            <div class="role-card-title">Join as Instructor</div>
+            <div class="role-card-desc">Create courses, manage students, grade work, track attendance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Form -->
+  <div class="auth-right">
+    <div class="form-head">
+      <h1>Create Account</h1>
+      <p>Fill in your details to get started for free</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span><%= Array.isArray(error) ? error[0] : error %></span>
+    </div>
+    <% } %>
+
+    <form action="/auth/register" method="POST" id="registerForm">
+      <% const fd = typeof formData !== 'undefined' ? formData : {}; %>
+
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label class="lbl">I want to join as</label>
+        <div class="role-selector">
+          <input type="radio" name="role" id="role-student" value="student" class="role-radio"
+                 <%= fd.role === 'instructor' ? '' : 'checked' %>>
+          <label for="role-student" class="role-label">
+            <span class="role-emoji">🎓</span> Student
+          </label>
+
+          <input type="radio" name="role" id="role-instructor" value="instructor" class="role-radio"
+                 <%= fd.role === 'instructor' ? 'checked' : '' %>>
+          <label for="role-instructor" class="role-label">
+            <span class="role-emoji">👨‍🏫</span> Instructor
+          </label>
+        </div>
+      </div>
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label class="lbl" for="name">Full Name</label>
+        <input type="text" id="name" name="name"
+               placeholder="e.g. John Smith"
+               value="<%= fd.name || '' %>"
+               required autocomplete="name">
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="lbl" for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               placeholder="your@email.com"
+               value="<%= fd.email || '' %>"
+               required autocomplete="email">
+      </div>
+
+      <!-- Password + Confirm -->
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="lbl" for="password">Password</label>
+          <input type="password" id="password" name="password"
+                 placeholder="Min. 6 characters"
+                 required minlength="6">
+        </div>
+        <div class="form-group">
+          <label class="lbl" for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword"
+                 placeholder="Repeat password"
+                 required>
+        </div>
+      </div>
+      <p class="hint">Password must be at least 6 characters</p>
+
+      <button type="submit" class="btn-submit">
+        <i class="bi bi-person-plus-fill"></i> Create Account
+      </button>
+    </form>
+
+    <p class="form-footer">
+      Already have an account? <a href="/auth/login">Sign in here</a>
+    </p>
+    <a href="/" class="back-link">← Back to Home</a>
+  </div>
+
+</div>
+<script>
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+  var pwd  = document.getElementById('password').value;
+  var conf = document.getElementById('confirmPassword').value;
+  if (pwd !== conf) {
+    e.preventDefault();
+    document.getElementById('confirmPassword').style.borderColor = '#ef4444';
+    document.getElementById('confirmPassword').style.boxShadow  = '0 0 0 3px rgba(239,68,68,.15)';
+    alert('Passwords do not match. Please try again.');
+  }
+});
+</script>
+</body>
+</html>

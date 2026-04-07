@@ -1,0 +1,107 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Browse Courses</h1>
+          <p class="page-subtitle">Explore <%= pagination.total %> available courses</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-body">
+          <form method="GET" action="/student/courses" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div style="flex:1;min-width:200px;">
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Search</label>
+              <input type="text" name="search" value="<%= filters.search || '' %>" placeholder="Search courses..." class="form-control">
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Category</label>
+              <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                <% categories.forEach(c => { %>
+                  <option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Level</label>
+              <select name="level" class="form-control">
+                <option value="">All Levels</option>
+                <option value="Beginner" <%= filters.level === 'Beginner' ? 'selected' : '' %>>Beginner</option>
+                <option value="Intermediate" <%= filters.level === 'Intermediate' ? 'selected' : '' %>>Intermediate</option>
+                <option value="Advanced" <%= filters.level === 'Advanced' ? 'selected' : '' %>>Advanced</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            <% if (filters.search || filters.category || filters.level) { %>
+              <a href="/student/courses" class="btn btn-outline">Clear</a>
+            <% } %>
+          </form>
+        </div>
+      </div>
+
+      <!-- Course Grid -->
+      <% if (courses.length === 0) { %>
+        <div style="text-align:center;padding:64px;color:var(--text-muted);">
+          <i class="bi-search" style="font-size:3rem;display:block;margin-bottom:16px;opacity:0.4;"></i>
+          <h3>No courses found</h3>
+          <p>Try different search terms or filters.</p>
+        </div>
+      <% } else { %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-bottom:32px;">
+        <% courses.forEach(course => { %>
+          <% const isEnrolled = enrolledIds.includes(course._id.toString()); %>
+          <div class="card" style="overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-xl)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <!-- Course Thumbnail -->
+            <div style="height:140px;background:linear-gradient(135deg,
+              <%= course.category==='Technology'?'#1e40af,#7c3aed':course.category==='Business'?'#065f46,#0369a1':course.category==='Design'?'#831843,#7c3aed':'#1e293b,#374151' %>);display:flex;align-items:center;justify-content:center;font-size:3rem;">
+              <%= course.category === 'Technology' ? '💻' : course.category === 'Business' ? '📊' : course.category === 'Design' ? '🎨' : course.category === 'Marketing' ? '📢' : course.category === 'Science' ? '🔬' : course.category === 'Arts' ? '🎭' : course.category === 'Language' ? '🌍' : '📚' %>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                <span class="badge badge-info" style="font-size:0.7rem;"><%= course.category %></span>
+                <span class="badge badge-secondary" style="font-size:0.7rem;background:var(--gray-200);color:var(--gray-700);"><%= course.level %></span>
+              </div>
+              <h3 style="font-size:1rem;font-weight:700;margin-bottom:6px;line-height:1.3;"><%= course.title %></h3>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= course.shortDescription || course.description %></p>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:12px;display:flex;gap:12px;">
+                <span><i class="bi-person"></i> <%= course.instructor?.name %></span>
+                <span><i class="bi-people"></i> <%= course.enrolledCount %> students</span>
+                <span><i class="bi-clock"></i> <%= course.duration %>h</span>
+              </div>
+              <% if (isEnrolled) { %>
+                <a href="/student/courses/<%= course._id %>/learn" class="btn btn-success" style="width:100%;text-align:center;">
+                  <i class="bi-play-circle"></i> Continue Learning
+                </a>
+              <% } else { %>
+                <form method="POST" action="/student/courses/<%= course._id %>/enroll">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">
+                    <i class="bi-plus-circle"></i> Enroll Now <%= course.price > 0 ? '· $' + course.price : '· Free' %>
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- Pagination -->
+      <% if (pagination.pages > 1) { %>
+        <div style="display:flex;justify-content:center;gap:8px;">
+          <% for (let p = 1; p <= pagination.pages; p++) { %>
+            <a href="?page=<%= p %>&search=<%= filters.search||'' %>&category=<%= filters.category||'' %>&level=<%= filters.level||'' %>"
+               style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:<%= pagination.page===p?'var(--primary)':'#fff' %>;color:<%= pagination.page===p?'#fff':'var(--text)' %>;font-size:0.875rem;"><%= p %></a>
+          <% } %>
+        </div>
+      <% } %>
+      <% } %>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

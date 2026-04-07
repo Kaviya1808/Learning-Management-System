@@ -1,0 +1,149 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">User Management</h1>
+          <p class="page-subtitle"><%= pagination.total %> users total</p>
+        </div>
+        <button onclick="document.getElementById('createModal').style.display='flex'" class="btn btn-primary">
+          <i class="bi-person-plus-fill"></i> Add User
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body">
+          <form action="/admin/users" method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div style="flex:1;min-width:200px;">
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Search</label>
+              <input type="text" name="search" value="<%= filters.search || '' %>" placeholder="Name or email..." class="form-control">
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;color:var(--text-muted);">Role</label>
+              <select name="role" class="form-control">
+                <option value="">All Roles</option>
+                <option value="admin" <%= filters.role==='admin'?'selected':'' %>>Admin</option>
+                <option value="instructor" <%= filters.role==='instructor'?'selected':'' %>>Instructor</option>
+                <option value="student" <%= filters.role==='student'?'selected':'' %>>Student</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <% if (filters.search || filters.role) { %>
+              <a href="/admin/users" class="btn btn-outline">Clear</a>
+            <% } %>
+          </form>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <table class="table">
+            <thead><tr>
+              <th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+              <% users.forEach(u => { %>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,
+                        <%= u.role==='admin'?'#f59e0b,#d97706':u.role==='instructor'?'#10b981,#059669':'#2563eb,#1d4ed8' %>);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                        <%= u.name.charAt(0).toUpperCase() %>
+                      </div>
+                      <span style="font-weight:600;font-size:0.875rem;"><%= u.name %></span>
+                    </div>
+                  </td>
+                  <td style="color:var(--text-muted);font-size:0.875rem;"><%= u.email %></td>
+                  <td>
+                    <span class="badge badge-<%= u.role==='admin'?'warning':u.role==='instructor'?'success':'info' %>">
+                      <%= u.role.charAt(0).toUpperCase()+u.role.slice(1) %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-<%= u.isActive?'success':'danger' %>">
+                      <%= u.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                  </td>
+                  <td style="font-size:0.85rem;color:var(--text-muted);"><%= new Date(u.createdAt).toLocaleDateString() %></td>
+                  <td>
+                    <div style="display:flex;gap:6px;">
+                      <a href="/admin/users/<%= u._id %>/edit" class="btn btn-sm btn-outline" title="Edit User">
+                        <i class="bi-pencil"></i>
+                      </a>
+                      <form method="POST" action="/admin/users/<%= u._id %>/toggle" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline" title="<%= u.isActive?'Deactivate':'Activate' %>" style="color:<%= u.isActive?'var(--danger)':'var(--success)' %>">
+                          <i class="bi-<%= u.isActive?'person-x':'person-check' %>"></i>
+                        </button>
+                      </form>
+                      <form method="POST" action="/admin/users/<%= u._id %>?_method=DELETE" style="display:inline;"
+                        onsubmit="return confirm('Delete <%= u.name %>? This cannot be undone.')">
+                        <button type="submit" class="btn btn-sm" style="background:var(--danger);color:#fff;border:none;">
+                          <i class="bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+              <% if (!users.length) { %>
+                <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">No users found</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <% if (pagination.pages > 1) { %>
+          <div style="padding:16px 20px;display:flex;justify-content:flex-end;gap:6px;border-top:1px solid var(--border);">
+            <% for (let p = 1; p <= pagination.pages; p++) { %>
+              <a href="?page=<%= p %>&role=<%= filters.role||'' %>&search=<%= filters.search||'' %>"
+                style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:<%= pagination.page===p?'var(--primary)':'#fff' %>;color:<%= pagination.page===p?'#fff':'var(--text)' %>;font-size:0.85rem;"><%= p %></a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+
+<!-- Create User Modal -->
+<div id="createModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h3 style="font-size:1.1rem;margin:0;">Create New User</h3>
+      <button onclick="document.getElementById('createModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);">×</button>
+    </div>
+    <form method="POST" action="/admin/users">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" name="name" class="form-control" required placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input type="password" name="password" class="form-control" required placeholder="Min 6 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select name="role" class="form-control">
+          <option value="student">Student</option>
+          <option value="instructor">Instructor</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary">Create User</button>
+        <button type="button" onclick="document.getElementById('createModal').style.display='none'" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+</body></html>

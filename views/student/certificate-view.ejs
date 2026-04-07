@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate – <%= cert.course?.title %></title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e8e0d0; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'DM Sans', sans-serif; padding: 24px; }
+  .cert-wrap { background: #fff; width: 900px; max-width: 100%; border: 1px solid #d4af37; box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative; }
+  .cert-outer-border { border: 8px solid #1e293b; margin: 12px; }
+  .cert-inner-border { border: 2px solid #d4af37; padding: 48px 60px; position: relative; }
+  .cert-corner { position: absolute; width: 40px; height: 40px; border-color: #d4af37; border-style: solid; }
+  .cert-corner.tl { top: 8px; left: 8px; border-width: 3px 0 0 3px; }
+  .cert-corner.tr { top: 8px; right: 8px; border-width: 3px 3px 0 0; }
+  .cert-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 3px 3px; }
+  .cert-corner.br { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; }
+  .cert-logo { text-align: center; margin-bottom: 4px; font-size: 2.5rem; }
+  .cert-brand { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #1e293b; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .cert-sub { text-align: center; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: #d4af37; margin-bottom: 32px; }
+  .cert-label { text-align: center; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: #64748b; margin-bottom: 8px; }
+  .cert-title { text-align: center; font-family: 'Playfair Display', serif; font-size: 2.4rem; font-style: italic; color: #1e293b; line-height: 1.2; margin-bottom: 32px; }
+  .cert-presented { text-align: center; font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+  .cert-name { text-align: center; font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #1d4ed8; border-bottom: 2px solid #d4af37; display: inline-block; padding-bottom: 4px; margin: 0 auto 8px; display: block; }
+  .cert-desc { text-align: center; font-size: 0.875rem; color: #475569; margin-bottom: 32px; line-height: 1.6; }
+  .cert-course { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #1e293b; font-weight: 700; margin-bottom: 8px; }
+  .cert-meta { display: flex; justify-content: space-between; margin-top: 40px; }
+  .cert-meta-item { text-align: center; flex: 1; }
+  .cert-meta-line { width: 140px; border-top: 1px solid #cbd5e1; margin: 0 auto 6px; }
+  .cert-meta-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
+  .cert-meta-value { font-size: 0.85rem; font-weight: 600; color: #334155; }
+  .cert-id { text-align: center; margin-top: 24px; font-size: 0.7rem; color: #94a3b8; }
+  .cert-seal { position: absolute; right: 60px; bottom: 60px; width: 80px; height: 80px; background: linear-gradient(135deg,#d4af37,#f59e0b); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 4px 16px rgba(212,175,55,0.4); }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .cert-wrap { box-shadow: none; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="cert-wrap">
+  <div class="cert-outer-border">
+    <div class="cert-inner-border">
+      <div class="cert-corner tl"></div>
+      <div class="cert-corner tr"></div>
+      <div class="cert-corner bl"></div>
+      <div class="cert-corner br"></div>
+
+      <div class="cert-logo">🎓</div>
+      <div class="cert-brand">EduLearn</div>
+      <div class="cert-sub">Learning Management System</div>
+
+      <div class="cert-label">Certificate of Completion</div>
+      <div class="cert-title">This is to certify that</div>
+
+      <div class="cert-name"><%= cert.student?.name %></div>
+      <div class="cert-desc">has successfully completed the course</div>
+
+      <div class="cert-course"><%= cert.course?.title %></div>
+      <div style="text-align:center;font-size:0.8rem;color:#64748b;margin-bottom:8px;"><%= cert.course?.category %> · EduLearn Platform</div>
+
+      <div class="cert-seal">✦</div>
+
+      <div class="cert-meta">
+        <div class="cert-meta-item">
+          <div class="cert-meta-line"></div>
+          <div class="cert-meta-label">Instructor</div>
+          <div class="cert-meta-value"><%= cert.instructor?.name %></div>
+        </div>
+        <div class="cert-meta-item">
+          <div class="cert-meta-line"></div>
+          <div class="cert-meta-label">Date Issued</div>
+          <div class="cert-meta-value"><%= new Date(cert.issuedAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) %></div>
+        </div>
+        <div class="cert-meta-item">
+          <div class="cert-meta-line"></div>
+          <div class="cert-meta-label">Score</div>
+          <div class="cert-meta-value"><%= cert.finalScore ? cert.finalScore + '%' : '—' %></div>
+        </div>
+      </div>
+
+      <div class="cert-id">
+        Certificate ID: <strong><%= cert.certificateNumber %></strong> &nbsp;·&nbsp;
+        Verify at: <strong>edulearn.com/verify/<%= cert.certificateNumber %></strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="no-print" style="text-align:center;margin-top:20px;display:flex;justify-content:center;gap:12px;">
+  <button onclick="window.print()" style="padding:12px 24px;background:#1e293b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem;">🖨️ Print / Save as PDF</button>
+  <a href="/student/certificates" style="padding:12px 24px;background:#f1f5f9;color:#1e293b;border-radius:8px;text-decoration:none;font-size:0.9rem;">← Back</a>
+</div>
+</body></html>

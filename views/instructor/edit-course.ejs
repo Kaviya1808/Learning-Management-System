@@ -1,0 +1,271 @@
+<%- include('../shared/head') %>
+<style>
+.module-card{background:#fff;border:2px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;transition:border-color 0.2s;}
+.module-card:hover{border-color:var(--primary);}
+.mat-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.mat-row:last-child{border-bottom:none;}
+.section-title{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;color:var(--text-muted);margin-bottom:12px;}
+</style>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <a href="/instructor/courses" class="btn btn-outline" style="margin-bottom:12px;"><i class="bi-arrow-left"></i> Back</a>
+          <h1 class="page-title"><%= typeof course !== 'undefined' ? 'Edit Course' : 'Create New Course' %></h1>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;">
+        <!-- Course Info Form -->
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h3 style="font-size:1rem;margin:0;">📝 Course Information</h3></div>
+            <div class="card-body">
+              <form method="POST" action="<%= typeof course !== 'undefined' ? '/instructor/courses/' + course._id : '/instructor/courses' %>">
+                <div class="form-group">
+                  <label class="form-label">Course Title *</label>
+                  <input type="text" name="title" class="form-control" required value="<%= typeof course !== 'undefined' ? course.title : '' %>" placeholder="e.g., Complete JavaScript Course 2024">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Short Description</label>
+                  <input type="text" name="shortDescription" class="form-control" value="<%= typeof course !== 'undefined' ? (course.shortDescription||'') : '' %>" placeholder="One-line summary (shown in cards)">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Full Description *</label>
+                  <textarea name="description" class="form-control" rows="5" required placeholder="Describe what students will learn..."><%= typeof course !== 'undefined' ? course.description : '' %></textarea>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+                  <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select name="category" class="form-control" required>
+                      <% categories.forEach(cat => { %>
+                        <option value="<%= cat %>" <%= (typeof course !== 'undefined' && course.category === cat) ? 'selected' : '' %>><%= cat %></option>
+                      <% }) %>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Level</label>
+                    <select name="level" class="form-control">
+                      <% ['Beginner','Intermediate','Advanced'].forEach(l => { %>
+                        <option value="<%= l %>" <%= (typeof course !== 'undefined' && course.level === l) ? 'selected' : '' %>><%= l %></option>
+                      <% }) %>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-control">
+                      <% ['draft','published','archived'].forEach(s => { %>
+                        <option value="<%= s %>" <%= (typeof course !== 'undefined' && course.status === s) ? 'selected' : '' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option>
+                      <% }) %>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="form-group">
+                    <label class="form-label">Price ($)</label>
+                    <input type="number" name="price" class="form-control" value="<%= typeof course !== 'undefined' ? course.price : 0 %>" min="0" step="0.01">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Duration (hours)</label>
+                    <input type="number" name="duration" class="form-control" value="<%= typeof course !== 'undefined' ? course.duration : 0 %>" min="0" step="0.5">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tags <span style="color:var(--text-muted);font-weight:400;">(comma-separated)</span></label>
+                  <input type="text" name="tags" class="form-control" value="<%= typeof course !== 'undefined' ? course.tags.join(', ') : '' %>" placeholder="javascript, web, programming">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Learning Objectives <span style="color:var(--text-muted);font-weight:400;">(one per line)</span></label>
+                  <textarea name="objectives" class="form-control" rows="4" placeholder="Students will be able to..."><%= typeof course !== 'undefined' ? course.objectives.join('\n') : '' %></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Prerequisites <span style="color:var(--text-muted);font-weight:400;">(one per line)</span></label>
+                  <textarea name="prerequisites" class="form-control" rows="3" placeholder="Basic knowledge of..."><%= typeof course !== 'undefined' ? course.prerequisites.join('\n') : '' %></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Students</label>
+                  <input type="number" name="maxStudents" class="form-control" value="<%= typeof course !== 'undefined' ? course.maxStudents : 100 %>" min="1">
+                </div>
+                <div style="display:flex;gap:12px;">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi-save"></i> <%= typeof course !== 'undefined' ? 'Save Changes' : 'Create Course' %>
+                  </button>
+                  <a href="/instructor/courses" class="btn btn-outline">Cancel</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module Builder (only when editing) -->
+        <div>
+          <% if (typeof course !== 'undefined') { %>
+          <div class="card">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="font-size:1rem;margin:0;">📚 Course Modules</h3>
+              <button onclick="toggleAddModuleForm()" class="btn btn-sm btn-primary">
+                <i class="bi-plus"></i> Module
+              </button>
+            </div>
+            <div class="card-body">
+              <!-- Add Module Form -->
+              <div id="addModuleForm" style="display:none;background:var(--gray-100);border-radius:10px;padding:16px;margin-bottom:16px;">
+                <div class="section-title">New Module</div>
+                <input type="text" id="newModTitle" class="form-control" placeholder="Module title" style="margin-bottom:8px;">
+                <input type="text" id="newModDesc" class="form-control" placeholder="Description (optional)" style="margin-bottom:10px;">
+                <button onclick="addModule()" class="btn btn-sm btn-primary">Add Module</button>
+              </div>
+
+              <!-- Module List -->
+              <div id="moduleList">
+                <% if (course.modules.length === 0) { %>
+                  <div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.875rem;" id="emptyModules">
+                    No modules yet. Add your first module above.
+                  </div>
+                <% } %>
+                <% course.modules.forEach(mod => { %>
+                  <div class="module-card" id="mod-<%= mod._id %>">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                      <div>
+                        <div style="font-weight:700;font-size:0.9rem;"><%= mod.title %></div>
+                        <% if (mod.description) { %><div style="font-size:0.75rem;color:var(--text-muted);"><%= mod.description %></div><% } %>
+                      </div>
+                      <button onclick="toggleModuleExpand('<%= mod._id %>')" class="btn btn-sm btn-outline" style="font-size:0.75rem;">
+                        <i class="bi-chevron-down" id="modArrow-<%= mod._id %>"></i>
+                      </button>
+                    </div>
+                    <!-- Materials -->
+                    <div id="modContent-<%= mod._id %>">
+                      <% mod.materials.forEach(mat => { %>
+                        <div class="mat-row">
+                          <i class="bi-<%= mat.type==='video'?'play-circle-fill':mat.type==='pdf'?'file-pdf-fill':mat.type==='link'?'link-45deg':'file-text-fill' %>" style="color:var(--primary);font-size:1.1rem;"></i>
+                          <span style="flex:1;font-size:0.85rem;"><%= mat.title %></span>
+                          <span class="badge badge-secondary" style="font-size:0.65rem;"><%= mat.type %></span>
+                        </div>
+                      <% }) %>
+                      <!-- Add material form -->
+                      <div style="margin-top:12px;padding:12px;background:var(--gray-100);border-radius:8px;">
+                        <div class="section-title">Add Material</div>
+                        <input type="text" class="form-control mat-title" placeholder="Material title" style="margin-bottom:6px;">
+                        <select class="form-control mat-type" style="margin-bottom:6px;">
+                          <option value="video">🎥 Video</option>
+                          <option value="pdf">📄 PDF</option>
+                          <option value="link">🔗 Link</option>
+                          <option value="text">📝 Text</option>
+                        </select>
+                        <input type="text" class="form-control mat-url" placeholder="URL / Link" style="margin-bottom:6px;">
+                        <button onclick="addMaterial('<%= course._id %>','<%= mod._id %>',this)" class="btn btn-sm btn-success" style="width:100%;">
+                          <i class="bi-plus"></i> Add Material
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="card" style="margin-top:16px;">
+            <div class="card-body">
+              <div class="section-title">Course Stats</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;">
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Modules</span><strong><%= course.modules.length %></strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Materials</span>
+                  <strong><%= course.modules.reduce((t,m) => t + m.materials.length, 0) %></strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Enrolled</span><strong><%= course.enrolledCount %></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+
+<script>
+// Hide the add-module form on page load
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('addModuleForm');
+  if (form) form.style.display = 'none';
+});
+
+// Toggle add-module form visibility
+function toggleAddModuleForm() {
+  const form = document.getElementById('addModuleForm');
+  if (!form) return;
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+// Expand / collapse a module's materials
+function toggleModuleExpand(id) {
+  const el    = document.getElementById('modContent-' + id);
+  const arrow = document.getElementById('modArrow-' + id);
+  if (!el) return;
+  const isHidden = el.style.display === 'none';
+  el.style.display   = isHidden ? 'block' : 'none';
+  arrow.className    = isHidden ? 'bi-chevron-up' : 'bi-chevron-down';
+}
+
+// Add a new module via API
+async function addModule() {
+  const titleEl = document.getElementById('newModTitle');
+  const descEl  = document.getElementById('newModDesc');
+  const title   = titleEl.value.trim();
+  const description = descEl.value.trim();
+  if (!title) { alert('Module title is required'); return; }
+
+  try {
+    const res  = await fetch('/instructor/courses/<%= course._id %>/modules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description })
+    });
+    const data = await res.json();
+    if (data.success) {
+      location.reload();
+    } else {
+      alert('Error: ' + (data.message || 'Could not add module'));
+    }
+  } catch (err) {
+    alert('Network error. Please try again.');
+  }
+}
+
+// Add a material to a module via API
+async function addMaterial(courseId, moduleId, btn) {
+  const parent = btn.parentElement;
+  const title  = parent.querySelector('.mat-title').value.trim();
+  const type   = parent.querySelector('.mat-type').value;
+  const url    = parent.querySelector('.mat-url').value.trim();
+  if (!title) { alert('Material title is required'); return; }
+
+  try {
+    const res  = await fetch(`/instructor/courses/${courseId}/modules/${moduleId}/materials`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, type, url })
+    });
+    const data = await res.json();
+    if (data.success) {
+      location.reload();
+    } else {
+      alert('Error: ' + (data.message || 'Could not add material'));
+    }
+  } catch (err) {
+    alert('Network error. Please try again.');
+  }
+}
+</script>
+</body></html>

@@ -1,0 +1,74 @@
+<%
+// Determine nav links based on role
+const role = user ? user.role : 'guest';
+const navItems = {
+  admin: [
+    { icon: 'bi-grid-fill', label: 'Dashboard', href: '/admin/dashboard' },
+    { icon: 'bi-people-fill', label: 'Users', href: '/admin/users' },
+    { icon: 'bi-journal-bookmark-fill', label: 'Courses', href: '/admin/courses' },
+    { icon: 'bi-bar-chart-fill', label: 'Reports', href: '/admin/reports' },
+    { icon: 'bi-bell-fill', label: 'Notifications', href: '/notifications' },
+  ],
+  instructor: [
+    { icon: 'bi-grid-fill', label: 'Dashboard', href: '/instructor/dashboard' },
+    { icon: 'bi-journal-bookmark-fill', label: 'My Courses', href: '/instructor/courses' },
+    { icon: 'bi-clipboard2-check-fill', label: 'Assignments', href: '/instructor/assignments' },
+    { icon: 'bi-patch-question-fill', label: 'Quizzes', href: '/instructor/quizzes' },
+    { icon: 'bi-calendar2-check-fill', label: 'Attendance', href: '/instructor/attendance' },
+    { icon: 'bi-bell-fill', label: 'Notifications', href: '/notifications' },
+  ],
+  student: [
+    { icon: 'bi-grid-fill', label: 'Dashboard', href: '/student/dashboard' },
+    { icon: 'bi-search', label: 'Browse Courses', href: '/student/courses' },
+    { icon: 'bi-clipboard2-fill', label: 'Assignments', href: '/student/assignments' },
+    { icon: 'bi-patch-question-fill', label: 'Quizzes', href: '/student/quizzes' },
+    { icon: 'bi-calendar2-check', label: 'Attendance', href: '/student/attendance' },
+    { icon: 'bi-trophy-fill', label: 'Grades', href: '/student/grades' },
+    { icon: 'bi-award-fill', label: 'Certificates', href: '/student/certificates' },
+    { icon: 'bi-bell-fill', label: 'Notifications', href: '/notifications' },
+  ]
+};
+const links = navItems[role] || [];
+const initials = user ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) : '?';
+const roleColors = { admin: '#f59e0b', instructor: '#34d399', student: '#60a5fa' };
+%>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">EduLearn</span>
+    <span class="brand-tagline">Learning Management System</span>
+  </div>
+
+  <% if (user) { %>
+  <div class="sidebar-user role-<%= user.role %>">
+    <div class="user-avatar"><%= initials %></div>
+    <div class="user-info">
+      <div class="user-name"><%= user.name %></div>
+      <div class="user-role"><%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %></div>
+    </div>
+  </div>
+  <% } %>
+
+  <nav class="sidebar-nav">
+    <ul style="list-style:none;padding:0;margin:0">
+      <li class="nav-section-label">Navigation</li>
+      <% links.forEach(link => { %>
+      <li class="nav-item">
+        <a href="<%= link.href %>"
+           class="nav-link <%= currentPath === link.href || currentPath.startsWith(link.href + '/') ? 'active' : '' %>">
+          <i class="<%= link.icon %> nav-icon"></i>
+          <span><%= link.label %></span>
+        </a>
+      </li>
+      <% }) %>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/auth/logout" class="logout-btn">
+      <i class="bi-box-arrow-right"></i>
+      Logout
+    </a>
+  </div>
+</aside>

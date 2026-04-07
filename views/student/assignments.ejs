@@ -1,0 +1,104 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">My Assignments</h1>
+          <p class="page-subtitle">Track and submit your coursework</p>
+        </div>
+      </div>
+
+      <% if (assignments.length === 0) { %>
+        <div class="card" style="text-align:center;padding:64px;">
+          <i class="bi-clipboard2" style="font-size:3.5rem;display:block;margin-bottom:16px;color:var(--gray-400);"></i>
+          <h3 style="color:var(--text-muted);">No assignments yet</h3>
+          <p style="color:var(--text-muted);">Assignments from your enrolled courses will appear here.</p>
+        </div>
+      <% } else { %>
+        <!-- Summary Cards -->
+        <% const pending = assignments.filter(a => !a.submission && !a.isOverdue).length;
+           const submitted = assignments.filter(a => a.submission).length;
+           const overdue = assignments.filter(a => a.isOverdue).length;
+           const graded = assignments.filter(a => a.submission && a.submission.status === 'graded').length; %>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+          <div class="card" style="text-align:center;padding:20px;">
+            <div style="font-size:1.8rem;font-weight:700;color:var(--warning);"><%= pending %></div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Pending</div>
+          </div>
+          <div class="card" style="text-align:center;padding:20px;">
+            <div style="font-size:1.8rem;font-weight:700;color:var(--info);"><%= submitted %></div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Submitted</div>
+          </div>
+          <div class="card" style="text-align:center;padding:20px;">
+            <div style="font-size:1.8rem;font-weight:700;color:var(--success);"><%= graded %></div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Graded</div>
+          </div>
+          <div class="card" style="text-align:center;padding:20px;">
+            <div style="font-size:1.8rem;font-weight:700;color:var(--danger);"><%= overdue %></div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Overdue</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <% assignments.forEach(a => { %>
+            <div class="card">
+              <div class="card-body" style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                    <span style="font-size:1.4rem;">
+                      <% if (a.submission && a.submission.status === 'graded') { %>✅
+                      <% } else if (a.submission) { %>📤
+                      <% } else if (a.isOverdue) { %>⚠️
+                      <% } else { %>📋<% } %>
+                    </span>
+                    <h3 style="font-size:1rem;margin:0;"><%= a.title %></h3>
+                    <% if (a.submission && a.submission.status === 'graded') { %>
+                      <span class="badge badge-success">Graded</span>
+                    <% } else if (a.submission) { %>
+                      <span class="badge badge-info">Submitted</span>
+                    <% } else if (a.isOverdue) { %>
+                      <span class="badge badge-danger">Overdue</span>
+                    <% } else { %>
+                      <span class="badge badge-warning">Pending</span>
+                    <% } %>
+                  </div>
+                  <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">
+                    <i class="bi-book"></i> <%= a.course?.title %>
+                    &nbsp;·&nbsp;
+                    <i class="bi-calendar3"></i> Due: <strong style="color:<%= a.isOverdue && !a.submission ? 'var(--danger)' : 'var(--text)' %>"><%= new Date(a.dueDate).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) %></strong>
+                    &nbsp;·&nbsp; Max: <%= a.maxPoints %> pts
+                  </div>
+                  <p style="font-size:0.85rem;color:var(--text-muted);margin:0;"><%= a.description?.substring(0, 120) %><%= a.description?.length > 120 ? '...' : '' %></p>
+                  <% if (a.submission && a.submission.status === 'graded') { %>
+                    <div style="margin-top:10px;padding:10px 14px;background:var(--gray-100);border-radius:8px;">
+                      <strong>Grade: <%= a.submission.grade %>/<%= a.maxPoints %></strong>
+                      <% if (a.submission.feedback) { %>
+                        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;"><i class="bi-chat-quote"></i> <%= a.submission.feedback %></div>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+                  <% if (!a.submission && (!a.isOverdue || a.allowLateSubmission)) { %>
+                    <a href="/student/assignments/<%= a._id %>/submit" class="btn btn-primary">
+                      <i class="bi-upload"></i> Submit
+                    </a>
+                  <% } else if (a.submission && a.submission.status !== 'graded') { %>
+                    <a href="/student/assignments/<%= a._id %>/submit" class="btn btn-outline">
+                      <i class="bi-pencil"></i> Edit
+                    </a>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

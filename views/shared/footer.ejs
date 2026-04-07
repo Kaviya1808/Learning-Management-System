@@ -1,0 +1,10 @@
+<footer style="padding:20px 24px;border-top:1px solid var(--border);color:var(--text-muted);font-size:0.8rem;text-align:center;margin-top:auto;">
+  <span>© <%= new Date().getFullYear() %> EduLearn LMS · Built with ❤️</span>
+</footer>
+<script src="/js/main.js"></script>
+<script>
+// Auto-dismiss flash alerts
+document.querySelectorAll('[data-auto-dismiss]').forEach(el => {
+  setTimeout(() => { el.style.transition='opacity 0.5s'; el.style.opacity='0'; setTimeout(()=>el.remove(),500); }, 4000);
+});
+</script>

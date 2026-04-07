@@ -1,0 +1,192 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Quizzes</h1>
+          <p class="page-subtitle">Create and manage course quizzes</p>
+        </div>
+        <button onclick="openCreateModal()" class="btn btn-primary">
+          <i class="bi-plus-circle"></i> New Quiz
+        </button>
+      </div>
+
+      <% if (quizzes.length === 0) { %>
+        <div class="card" style="text-align:center;padding:64px;">
+          <i class="bi-patch-question" style="font-size:4rem;display:block;margin-bottom:16px;color:var(--gray-400);"></i>
+          <h3>No quizzes yet</h3>
+          <p style="color:var(--text-muted);margin:8px 0 24px;">Create quizzes to assess student learning.</p>
+          <button onclick="openCreateModal()" class="btn btn-primary">Create Quiz</button>
+        </div>
+      <% } else { %>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+          <% quizzes.forEach(q => { %>
+            <div class="card" style="overflow:hidden;">
+              <div style="height:6px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+              <div class="card-body">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                  <h3 style="font-size:0.95rem;font-weight:700;margin:0;flex:1;"><%= q.title %></h3>
+                  <span class="badge <%= q.isPublished?'badge-success':'badge-secondary' %>" style="font-size:0.7rem;margin-left:8px;flex-shrink:0;"><%= q.isPublished?'Published':'Draft' %></span>
+                </div>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;"><i class="bi-book"></i> <%= q.course?.title %></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                  <div style="background:var(--gray-100);border-radius:8px;padding:8px;text-align:center;">
+                    <div style="font-weight:700;font-size:1rem;"><%= q.questions?.length || 0 %></div>
+                    <div style="font-size:0.65rem;color:var(--text-muted);">Questions</div>
+                  </div>
+                  <div style="background:var(--gray-100);border-radius:8px;padding:8px;text-align:center;">
+                    <div style="font-weight:700;font-size:1rem;"><%= q.attemptCount %></div>
+                    <div style="font-size:0.65rem;color:var(--text-muted);">Attempts</div>
+                  </div>
+                  <div style="background:var(--gray-100);border-radius:8px;padding:8px;text-align:center;">
+                    <div style="font-weight:700;font-size:1rem;"><%= q.passRate %>%</div>
+                    <div style="font-size:0.65rem;color:var(--text-muted);">Pass Rate</div>
+                  </div>
+                  <div style="background:var(--gray-100);border-radius:8px;padding:8px;text-align:center;">
+                    <div style="font-weight:700;font-size:1rem;"><%= q.avgScore %>%</div>
+                    <div style="font-size:0.65rem;color:var(--text-muted);">Avg Score</div>
+                  </div>
+                </div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:12px;">
+                  <%= q.duration %>min · Passing: <%= q.passingScore %>% · Max <%= q.maxAttempts %> attempts
+                </div>
+                <a href="/instructor/quizzes/<%= q._id %>/results" class="btn btn-sm btn-outline" style="width:100%;text-align:center;">
+                  <i class="bi-bar-chart-line"></i> View Results
+                </a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+    <!-- Quiz Results links are in quiz cards via JS modal openQuizModal - ensure results link works -->
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+
+<!-- Create Quiz Modal with Builder -->
+<div id="createModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:700px;margin:20px auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h3 style="font-size:1.2rem;margin:0;">🧠 Create New Quiz</h3>
+      <button onclick="document.getElementById('createModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
+    </div>
+    <form method="POST" action="/instructor/quizzes" id="quizForm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Quiz Title *</label>
+          <input type="text" name="title" class="form-control" required placeholder="e.g., JavaScript Fundamentals Quiz">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Course *</label>
+          <select name="course" class="form-control" required>
+            <option value="">Select Course</option>
+            <% courses.forEach(c => { %><option value="<%= c._id %>"><%= c.title %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration (minutes)</label>
+          <input type="number" name="duration" class="form-control" value="30" min="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passing Score (%)</label>
+          <input type="number" name="passingScore" class="form-control" value="70" min="1" max="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Attempts</label>
+          <input type="number" name="maxAttempts" class="form-control" value="3" min="1">
+        </div>
+      </div>
+
+      <!-- Question Builder -->
+      <div style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h4 style="font-size:0.9rem;margin:0;">Questions</h4>
+          <button type="button" onclick="addQuestion()" class="btn btn-sm btn-outline">
+            <i class="bi-plus"></i> Add Question
+          </button>
+        </div>
+        <div id="questionList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <input type="hidden" name="questions" id="questionsData" value="[]">
+      <div style="display:flex;gap:12px;margin-top:20px;">
+        <button type="submit" class="btn btn-primary" onclick="saveQuestions()"><i class="bi-save"></i> Create Quiz</button>
+        <button type="button" onclick="document.getElementById('createModal').style.display='none'" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let qCount = 0;
+function openCreateModal() { document.getElementById('createModal').style.display = 'flex'; }
+
+function addQuestion() {
+  qCount++;
+  const id = 'q' + qCount;
+  const div = document.createElement('div');
+  div.id = id;
+  div.style.cssText = 'border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--gray-100);';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:0.85rem;">Question ${qCount}</strong>
+      <button type="button" onclick="document.getElementById('${id}').remove()" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:1.1rem;">×</button>
+    </div>
+    <input type="text" class="form-control q-text" placeholder="Enter question..." style="margin-bottom:8px;">
+    <select class="form-control q-type" onchange="updateOptions(this,'${id}')" style="margin-bottom:10px;">
+      <option value="multiple-choice">Multiple Choice</option>
+      <option value="true-false">True / False</option>
+      <option value="short-answer">Short Answer</option>
+    </select>
+    <div class="q-options">
+      <div style="margin-bottom:6px;" id="${id}-opt1"><input type="text" class="form-control" placeholder="Option A (correct)" style="border-color:var(--success);"></div>
+      <div style="margin-bottom:6px;" id="${id}-opt2"><input type="text" class="form-control" placeholder="Option B"></div>
+      <div style="margin-bottom:6px;" id="${id}-opt3"><input type="text" class="form-control" placeholder="Option C"></div>
+      <div style="margin-bottom:6px;" id="${id}-opt4"><input type="text" class="form-control" placeholder="Option D"></div>
+      <div style="font-size:0.75rem;color:var(--text-muted);"><i class="bi-info-circle"></i> First option is the correct answer</div>
+    </div>
+    <div class="q-correct" style="display:none;">
+      <input type="text" class="form-control" placeholder="Correct answer...">
+    </div>
+    <input type="number" class="form-control q-points" placeholder="Points" value="1" min="1" style="margin-top:8px;max-width:100px;">
+  `;
+  document.getElementById('questionList').appendChild(div);
+}
+
+function updateOptions(sel, id) {
+  const type = sel.value;
+  const el = document.getElementById(id);
+  const opts = el.querySelector('.q-options');
+  const correct = el.querySelector('.q-correct');
+  if (type === 'multiple-choice') { opts.style.display='block'; correct.style.display='none'; }
+  else if (type === 'true-false') {
+    opts.style.display='none'; correct.style.display='block';
+    correct.querySelector('input').placeholder = 'Type: true or false';
+  } else { opts.style.display='none'; correct.style.display='block'; correct.querySelector('input').placeholder='Correct answer text'; }
+}
+
+function saveQuestions() {
+  const questions = [];
+  document.getElementById('questionList').querySelectorAll('[id^="q"]').forEach(qEl => {
+    if (!qEl.id.match(/^q\d+$/)) return;
+    const text = qEl.querySelector('.q-text').value.trim();
+    if (!text) return;
+    const type = qEl.querySelector('.q-type').value;
+    const points = parseInt(qEl.querySelector('.q-points').value) || 1;
+    const q = { question: text, type, points };
+    if (type === 'multiple-choice') {
+      const inputs = qEl.querySelectorAll('.q-options input[type=text]');
+      q.options = Array.from(inputs).map((inp, i) => ({ text: inp.value, isCorrect: i === 0 })).filter(o => o.text);
+    } else {
+      q.correctAnswer = qEl.querySelector('.q-correct input').value;
+    }
+    questions.push(q);
+  });
+  document.getElementById('questionsData').value = JSON.stringify(questions);
+}
+</script>
+</body></html>

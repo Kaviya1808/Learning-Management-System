@@ -1,0 +1,170 @@
+<%- include('./shared/head') %>
+<div class="layout">
+  <%- include('./shared/sidebar') %>
+  <div class="main-content">
+    <%- include('./shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Manage your account settings</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start;">
+        <!-- Left: Profile Card -->
+        <div>
+          <div class="card" style="text-align:center;padding:32px 20px;">
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:2rem;margin:0 auto 16px;">
+              <%= user.name.charAt(0).toUpperCase() %>
+            </div>
+            <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:4px;"><%= user.name %></h2>
+            <div style="margin-bottom:16px;">
+              <span class="badge badge-<%= user.role==='admin'?'warning':user.role==='instructor'?'success':'info' %>">
+                <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+              </span>
+            </div>
+            <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px;"><i class="bi-envelope"></i> <%= user.email %></div>
+            <% if (user.phone) { %>
+              <div style="font-size:0.85rem;color:var(--text-muted);"><i class="bi-phone"></i> <%= user.phone %></div>
+            <% } %>
+            <% if (user.bio) { %>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin-top:12px;line-height:1.6;border-top:1px solid var(--border);padding-top:12px;"><%= user.bio %></p>
+            <% } %>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:12px;">Member since <%= new Date(user.createdAt).toLocaleDateString('en-US',{year:'numeric',month:'long'}) %></div>
+          </div>
+
+          <!-- Stats Card -->
+          <div class="card" style="margin-top:16px;">
+            <div class="card-header"><h3 style="font-size:0.9rem;margin:0;">Activity Stats</h3></div>
+            <div class="card-body" style="padding:16px;">
+              <% if (user.role === 'student') { %>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div style="text-align:center;padding:12px;background:var(--gray-100);border-radius:8px;">
+                    <div style="font-size:1.6rem;font-weight:700;color:var(--primary);"><%= stats.enrolled %></div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Enrolled</div>
+                  </div>
+                  <div style="text-align:center;padding:12px;background:var(--gray-100);border-radius:8px;">
+                    <div style="font-size:1.6rem;font-weight:700;color:var(--success);"><%= stats.completed %></div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Completed</div>
+                  </div>
+                  <div style="text-align:center;padding:12px;background:var(--gray-100);border-radius:8px;">
+                    <div style="font-size:1.6rem;font-weight:700;color:var(--accent);"><%= stats.certificates %></div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Certificates</div>
+                  </div>
+                  <div style="text-align:center;padding:12px;background:var(--gray-100);border-radius:8px;">
+                    <div style="font-size:1.6rem;font-weight:700;color:var(--secondary);"><%= stats.avgProgress %>%</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);">Avg Progress</div>
+                  </div>
+                </div>
+              <% } else if (user.role === 'instructor') { %>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.875rem;padding:10px;background:var(--gray-100);border-radius:8px;">
+                    <span style="color:var(--text-muted);">Total Courses</span>
+                    <strong style="color:var(--primary);"><%= stats.courses %></strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.875rem;padding:10px;background:var(--gray-100);border-radius:8px;">
+                    <span style="color:var(--text-muted);">Published</span>
+                    <strong style="color:var(--success);"><%= stats.published %></strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.875rem;padding:10px;background:var(--gray-100);border-radius:8px;">
+                    <span style="color:var(--text-muted);">Total Students</span>
+                    <strong style="color:var(--secondary);"><%= stats.students %></strong>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Edit Forms -->
+        <div>
+          <!-- Profile Info -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <h3 style="font-size:1rem;margin:0;"><i class="bi-person-fill"></i> Profile Information</h3>
+            </div>
+            <div class="card-body">
+              <form method="POST" action="/profile">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                  <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="name" class="form-control" value="<%= user.name %>" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" value="<%= user.phone || '' %>" placeholder="+1 234 567 8900">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Bio</label>
+                  <textarea name="bio" class="form-control" rows="3" placeholder="Tell us about yourself..."><%= user.bio || '' %></textarea>
+                </div>
+                <% if (user.role === 'instructor') { %>
+                  <div class="form-group">
+                    <label class="form-label">Areas of Expertise</label>
+                    <input type="text" name="expertise" class="form-control" value="<%= (user.expertise || []).join(', ') %>" placeholder="JavaScript, React, Node.js (comma-separated)">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Qualifications</label>
+                    <input type="text" name="qualifications" class="form-control" value="<%= user.qualifications || '' %>" placeholder="e.g. Ph.D. Computer Science, MIT">
+                  </div>
+                <% } %>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <button type="submit" class="btn btn-primary"><i class="bi-check2"></i> Save Changes</button>
+                  <div style="font-size:0.8rem;color:var(--text-muted);">Email: <%= user.email %> <span style="color:var(--gray-400)">(cannot change)</span></div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Change Password -->
+          <div class="card">
+            <div class="card-header">
+              <h3 style="font-size:1rem;margin:0;"><i class="bi-shield-lock-fill"></i> Change Password</h3>
+            </div>
+            <div class="card-body">
+              <form method="POST" action="/profile/password">
+                <div class="form-group">
+                  <label class="form-label">Current Password *</label>
+                  <input type="password" name="currentPassword" class="form-control" required placeholder="Enter current password">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                  <div class="form-group">
+                    <label class="form-label">New Password *</label>
+                    <input type="password" name="newPassword" id="newPwd" class="form-control" required minlength="6" placeholder="Min 6 characters">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password *</label>
+                    <input type="password" name="confirmPassword" id="confirmPwd" class="form-control" required placeholder="Repeat new password">
+                  </div>
+                </div>
+                <div id="pwdMatch" style="font-size:0.8rem;margin-bottom:12px;display:none;"></div>
+                <button type="submit" class="btn btn-primary"><i class="bi-lock-fill"></i> Change Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <%- include('./shared/footer') %>
+  </div>
+</div>
+<script>
+// Password match indicator
+const np = document.getElementById('newPwd');
+const cp = document.getElementById('confirmPwd');
+const msg = document.getElementById('pwdMatch');
+function checkMatch() {
+  if (!cp.value) { msg.style.display='none'; return; }
+  msg.style.display = 'block';
+  if (np.value === cp.value) {
+    msg.style.color = 'var(--success)';
+    msg.textContent = '✓ Passwords match';
+  } else {
+    msg.style.color = 'var(--danger)';
+    msg.textContent = '✗ Passwords do not match';
+  }
+}
+np.addEventListener('input', checkMatch);
+cp.addEventListener('input', checkMatch);
+</script>
+</body></html>

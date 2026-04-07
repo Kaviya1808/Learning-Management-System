@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Certificate | EduLearn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body style="background:var(--gray-100);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="max-width:540px;width:100%">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-size:3rem;margin-bottom:8px">🎓</div>
+      <h1 style="font-family:var(--font-display);font-size:1.8rem;color:var(--dark)">Certificate Verification</h1>
+      <p style="color:var(--text-muted)">EduLearn LMS</p>
+    </div>
+
+    <% if (cert) { %>
+    <div class="card" style="border-top:4px solid var(--success)">
+      <div class="card-body" style="padding:32px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:60px;height:60px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0">✅</div>
+          <div>
+            <h2 style="font-size:1.2rem;font-weight:700;color:var(--success);margin-bottom:4px">Certificate Verified</h2>
+            <p style="font-size:.85rem;color:var(--text-muted)">This is an authentic EduLearn certificate</p>
+          </div>
+        </div>
+
+        <div style="background:var(--gray-100);border-radius:var(--radius-lg);padding:24px;display:flex;flex-direction:column;gap:14px">
+          <% [
+            { label: 'Student Name', value: cert.student ? cert.student.name : 'N/A', icon: 'bi-person' },
+            { label: 'Course', value: cert.course ? cert.course.title : 'N/A', icon: 'bi-journal-bookmark' },
+            { label: 'Instructor', value: cert.instructor ? cert.instructor.name : 'N/A', icon: 'bi-person-video3' },
+            { label: 'Issue Date', value: new Date(cert.issuedAt).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}), icon: 'bi-calendar' },
+            { label: 'Certificate ID', value: cert.certificateNumber, icon: 'bi-hash' },
+          ].forEach(item => { %>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <span style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;min-width:130px">
+              <i class="<%= item.icon %>"></i> <%= item.label %>
+            </span>
+            <span style="font-weight:600;font-size:.875rem;text-align:right"><%= item.value %></span>
+          </div>
+          <% }) %>
+        </div>
+
+        <div style="margin-top:20px;padding:12px;background:#d1fae5;border-radius:var(--radius);display:flex;align-items:center;gap:10px;font-size:.85rem;color:#065f46">
+          <i class="bi-shield-check-fill" style="font-size:1.1rem"></i>
+          This certificate is valid and authentic.
+        </div>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="card" style="border-top:4px solid var(--danger)">
+      <div class="card-body" style="padding:32px;text-align:center">
+        <div style="font-size:4rem;margin-bottom:16px">❌</div>
+        <h2 style="color:var(--danger);font-size:1.2rem;margin-bottom:8px">Certificate Not Found</h2>
+        <p style="color:var(--text-muted);font-size:.9rem">The certificate ID you provided could not be verified. It may be invalid or revoked.</p>
+      </div>
+    </div>
+    <% } %>
+
+    <div style="text-align:center;margin-top:20px">
+      <a href="/" style="font-size:.85rem;color:var(--text-muted)">← Return to EduLearn</a>
+    </div>
+  </div>
+</body>
+</html>

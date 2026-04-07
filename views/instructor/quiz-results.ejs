@@ -1,0 +1,87 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Quiz Results</h1>
+          <p class="page-subtitle"><%= quiz.title %></p>
+        </div>
+        <a href="/instructor/quizzes" class="btn btn-outline"><i class="bi-arrow-left"></i> Back</a>
+      </div>
+
+      <!-- Summary Stats -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <div class="card" style="padding:20px;text-align:center;border-top:3px solid var(--primary);">
+          <div style="font-size:2rem;font-weight:700;color:var(--primary);"><%= quiz.attempts.length %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Total Attempts</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;border-top:3px solid var(--success);">
+          <div style="font-size:2rem;font-weight:700;color:var(--success);"><%= quiz.attempts.filter(a => a.passed).length %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Passed</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;border-top:3px solid var(--danger);">
+          <div style="font-size:2rem;font-weight:700;color:var(--danger);"><%= quiz.attempts.filter(a => !a.passed).length %></div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Failed</div>
+        </div>
+        <div class="card" style="padding:20px;text-align:center;border-top:3px solid var(--accent);">
+          <div style="font-size:2rem;font-weight:700;color:var(--accent);">
+            <%= quiz.attempts.length ? Math.round(quiz.attempts.reduce((s,a)=>s+a.percentage,0)/quiz.attempts.length) : 0 %>%
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Avg Score</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 style="font-size:1rem;margin:0;">All Attempts</h3>
+          <span style="font-size:0.8rem;color:var(--text-muted);">Passing score: <%= quiz.passingScore %>%</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="table">
+            <thead><tr><th>Student</th><th>Score</th><th>Percentage</th><th>Result</th><th>Time Spent</th><th>Date</th></tr></thead>
+            <tbody>
+              <% if (!quiz.attempts.length) { %>
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">No attempts yet</td></tr>
+              <% } %>
+              <% quiz.attempts.sort((a,b) => new Date(b.submittedAt)-new Date(a.submittedAt)).forEach(attempt => { %>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:0.875rem;"><%= attempt.student ? attempt.student.name : 'Unknown' %></div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);"><%= attempt.student ? attempt.student.email : '' %></div>
+                  </td>
+                  <td style="font-weight:600;"><%= attempt.score %>/<%= attempt.totalPoints %></td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div style="flex:1;background:var(--gray-200);border-radius:99px;height:6px;width:80px;">
+                        <div style="width:<%= attempt.percentage %>%;height:100%;background:<%= attempt.percentage >= quiz.passingScore ? 'var(--success)' : 'var(--danger)' %>;border-radius:99px;"></div>
+                      </div>
+                      <span style="font-size:0.85rem;font-weight:600;"><%= attempt.percentage %>%</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge badge-<%= attempt.passed ? 'success' : 'danger' %>">
+                      <%= attempt.passed ? '✓ Passed' : '✗ Failed' %>
+                    </span>
+                  </td>
+                  <td style="font-size:0.85rem;color:var(--text-muted);">
+                    <% if (attempt.timeSpent) { %>
+                      <%= Math.floor(attempt.timeSpent/60) %>m <%= attempt.timeSpent%60 %>s
+                    <% } else { %>—<% } %>
+                  </td>
+                  <td style="font-size:0.82rem;color:var(--text-muted);">
+                    <%= new Date(attempt.submittedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,194 @@
+<%- include('../shared/head') %>
+<style>
+.learn-layout { display:grid; grid-template-columns: 320px 1fr; height:100vh; overflow:hidden; }
+.learn-sidebar { background:var(--dark); color:#fff; overflow-y:auto; display:flex; flex-direction:column; }
+.learn-main { overflow-y:auto; background:var(--gray-100); }
+.learn-header { background:var(--dark-2); padding:16px 20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.module-item { border-bottom:1px solid rgba(255,255,255,0.06); }
+.module-header { padding:14px 16px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:0.875rem; }
+.module-header:hover { background:rgba(255,255,255,0.05); }
+.material-item { padding:10px 16px 10px 32px; display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.8rem; transition:background 0.15s; }
+.material-item:hover { background:rgba(255,255,255,0.05); }
+.material-item.active { background:rgba(37,99,235,0.3); color:#60a5fa; }
+.material-item.done { color:var(--success); }
+.content-area { padding:32px; max-width:900px; margin:0 auto; }
+.progress-bar-wrap { height:4px; background:rgba(255,255,255,0.1); }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--primary),var(--secondary)); transition:width 0.4s; }
+</style>
+<div class="learn-layout">
+  <!-- Left Sidebar -->
+  <div class="learn-sidebar">
+    <div class="learn-header">
+      <a href="/student/courses" style="color:rgba(255,255,255,0.6);font-size:1.2rem;"><i class="bi-arrow-left"></i></a>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= course.title %></div>
+        <div style="font-size:0.7rem;color:rgba(255,255,255,0.5);">by <%= course.instructor?.name %></div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="sidebarProgress" style="width:<%= enrollment.progress %>%"></div>
+    </div>
+    <div style="padding:12px 16px;font-size:0.75rem;color:rgba(255,255,255,0.5);">
+      Progress: <strong style="color:#60a5fa;" id="progressText"><%= enrollment.progress %>%</strong>
+    </div>
+
+    <!-- Modules -->
+    <div style="flex:1;">
+      <% course.modules.forEach((mod, mi) => { %>
+        <div class="module-item">
+          <div class="module-header" onclick="toggleModule('<%= mod._id %>')">
+            <span><i class="bi-collection" style="margin-right:8px;opacity:0.7;"></i><%= mod.title %></span>
+            <i class="bi-chevron-down" id="chevron-<%= mod._id %>" style="font-size:0.75rem;transition:transform 0.2s;"></i>
+          </div>
+          <div id="module-<%= mod._id %>" style="display:<%= mi===0?'block':'none' %>">
+            <% mod.materials.forEach(mat => { %>
+              <% const isDone = completedMaterialIds.includes(mat._id.toString()); %>
+              <div class="material-item <%= isDone ? 'done' : '' %>" id="mat-<%= mat._id %>"
+                   onclick="loadMaterial('<%= mat._id %>','<%= mat.type %>','<%= encodeURIComponent(mat.title) %>','<%= encodeURIComponent(mat.url||'') %>','<%= encodeURIComponent(mat.content||'') %>')">
+                <i class="bi-<%= mat.type==='video'?'play-circle':mat.type==='pdf'?'file-pdf':mat.type==='link'?'link-45deg':'file-text' %>"></i>
+                <span style="flex:1;"><%= mat.title %></span>
+                <% if (isDone) { %><i class="bi-check-circle-fill" style="color:var(--success);"></i><% } %>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% }) %>
+      <% if (course.modules.length === 0) { %>
+        <div style="padding:24px;text-align:center;color:rgba(255,255,255,0.4);font-size:0.85rem;">
+          No content yet. Check back soon!
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="learn-main">
+    <!-- Top bar -->
+    <div style="background:#fff;padding:12px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;">
+      <div id="currentTitle" style="font-weight:600;color:var(--text-muted);">Select a lesson to begin</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span id="progressBadge" style="font-size:0.8rem;color:var(--primary);font-weight:600;"><%= enrollment.progress %>% complete</span>
+        <% if (enrollment.status === 'completed') { %>
+          <span class="badge badge-success">✅ Course Completed!</span>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Content display area -->
+    <div class="content-area">
+      <div id="contentPlaceholder" style="text-align:center;padding:80px 20px;color:var(--text-muted);">
+        <i class="bi-journal-play" style="font-size:4rem;display:block;margin-bottom:16px;opacity:0.25;"></i>
+        <h3 style="font-size:1.2rem;margin-bottom:8px;color:var(--text);">Ready to learn?</h3>
+        <p>Select a lesson from the sidebar to start watching or reading.</p>
+      </div>
+
+      <!-- Video Player -->
+      <div id="videoPlayer" style="display:none;">
+        <div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;margin-bottom:20px;">
+          <iframe id="videoFrame" width="100%" height="100%" frameborder="0" allowfullscreen
+            style="display:none;"></iframe>
+          <video id="videoTag" controls style="width:100%;height:100%;display:none;" onended="markDone()"></video>
+        </div>
+        <button onclick="markDone()" class="btn btn-success"><i class="bi-check-circle"></i> Mark as Complete</button>
+      </div>
+
+      <!-- PDF / Link -->
+      <div id="linkContent" style="display:none;">
+        <div class="card">
+          <div class="card-body" style="text-align:center;padding:40px;">
+            <i class="bi-link-45deg" style="font-size:3rem;color:var(--primary);display:block;margin-bottom:16px;"></i>
+            <h3 id="linkTitle" style="margin-bottom:12px;"></h3>
+            <a id="linkUrl" href="#" target="_blank" class="btn btn-primary" style="margin-bottom:16px;">
+              <i class="bi-box-arrow-up-right"></i> Open Resource
+            </a>
+            <br>
+            <button onclick="markDone()" class="btn btn-success"><i class="bi-check-circle"></i> Mark as Complete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Content -->
+      <div id="textContent" style="display:none;">
+        <div class="card">
+          <div class="card-body">
+            <div id="textBody" style="line-height:1.8;font-size:0.95rem;"></div>
+            <button onclick="markDone()" class="btn btn-success" style="margin-top:20px;"><i class="bi-check-circle"></i> Mark as Complete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentMaterialId = null;
+
+function toggleModule(id) {
+  const el = document.getElementById('module-' + id);
+  const ch = document.getElementById('chevron-' + id);
+  const isOpen = el.style.display !== 'none';
+  el.style.display = isOpen ? 'none' : 'block';
+  ch.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+
+function loadMaterial(id, type, title, url, content) {
+  currentMaterialId = id;
+  title = decodeURIComponent(title);
+  url = decodeURIComponent(url);
+  content = decodeURIComponent(content);
+
+  document.getElementById('currentTitle').textContent = title;
+  document.querySelectorAll('.material-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('mat-' + id)?.classList.add('active');
+
+  ['contentPlaceholder','videoPlayer','linkContent','textContent'].forEach(i => {
+    document.getElementById(i).style.display = 'none';
+  });
+
+  if (type === 'video') {
+    document.getElementById('videoPlayer').style.display = 'block';
+    // YouTube embed detection
+    const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+    if (ytMatch) {
+      document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0`;
+      document.getElementById('videoFrame').style.display = 'block';
+      document.getElementById('videoTag').style.display = 'none';
+    } else if (url) {
+      document.getElementById('videoTag').src = url;
+      document.getElementById('videoTag').style.display = 'block';
+      document.getElementById('videoFrame').style.display = 'none';
+    }
+  } else if (type === 'text') {
+    document.getElementById('textContent').style.display = 'block';
+    document.getElementById('textBody').innerHTML = content.replace(/\n/g, '<br>');
+  } else {
+    document.getElementById('linkContent').style.display = 'block';
+    document.getElementById('linkTitle').textContent = title;
+    document.getElementById('linkUrl').href = url;
+    document.getElementById('linkUrl').textContent = type === 'pdf' ? '📄 Open PDF' : '🔗 Open Link';
+  }
+}
+
+function markDone() {
+  if (!currentMaterialId) return;
+  fetch('/student/courses/<%= course._id %>/progress', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ materialId: currentMaterialId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      const el = document.getElementById('mat-' + currentMaterialId);
+      if (el && !el.classList.contains('done')) {
+        el.classList.add('done');
+        el.innerHTML += '<i class="bi-check-circle-fill" style="color:var(--success);margin-left:auto;"></i>';
+      }
+      document.getElementById('progressText').textContent = data.progress + '%';
+      document.getElementById('progressBadge').textContent = data.progress + '% complete';
+      document.getElementById('sidebarProgress').style.width = data.progress + '%';
+    }
+  });
+}
+</script>
+</body></html>

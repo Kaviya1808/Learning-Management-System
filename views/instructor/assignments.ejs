@@ -1,0 +1,174 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Assignments</h1>
+          <p class="page-subtitle">Manage and grade student submissions</p>
+        </div>
+        <button onclick="document.getElementById('createModal').style.display='flex'" class="btn btn-primary">
+          <i class="bi-plus-circle"></i> New Assignment
+        </button>
+      </div>
+
+      <% if (assignments.length === 0) { %>
+        <div class="card" style="text-align:center;padding:64px;">
+          <i class="bi-clipboard2-plus" style="font-size:4rem;display:block;margin-bottom:16px;color:var(--gray-400);"></i>
+          <h3>No assignments yet</h3>
+          <p style="color:var(--text-muted);margin:8px 0 24px;">Create assignments for your students to complete.</p>
+          <button onclick="document.getElementById('createModal').style.display='flex'" class="btn btn-primary">Create Assignment</button>
+        </div>
+      <% } else { %>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <% assignments.forEach(a => { %>
+            <div class="card">
+              <div class="card-body">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;">
+                  <div>
+                    <h3 style="font-size:1rem;margin-bottom:4px;"><%= a.title %></h3>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">
+                      <i class="bi-book"></i> <%= a.course?.title %>
+                      &nbsp;·&nbsp; Due: <%= new Date(a.dueDate).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %>
+                      &nbsp;·&nbsp; Max: <%= a.maxPoints %>pts
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+                    <div class="badge badge-info"><%= a.submittedCount %> submitted</div>
+                    <div class="badge badge-success"><%= a.gradedCount %> graded</div>
+                    <% if (a.pendingCount > 0) { %><div class="badge badge-warning"><%= a.pendingCount %> pending</div><% } %>
+                  </div>
+                </div>
+
+                <!-- Submissions List -->
+                <% if (a.submissions && a.submissions.length > 0) { %>
+                  <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+                    <div style="padding:10px 16px;background:var(--gray-100);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">
+                      Submissions
+                    </div>
+                    <% a.submissions.forEach(sub => { %>
+                      <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+                        <div style="flex:1;">
+                          <div style="font-size:0.875rem;font-weight:600;"><%= sub.student?.name || 'Student' %></div>
+                          <div style="font-size:0.75rem;color:var(--text-muted);">Submitted: <%= new Date(sub.submittedAt).toLocaleString() %></div>
+                          <% if (sub.content) { %>
+                            <div style="font-size:0.8rem;color:var(--text);margin-top:4px;background:var(--gray-100);padding:6px 10px;border-radius:6px;max-height:60px;overflow:hidden;line-height:1.5;">
+                              <%= sub.content.substring(0, 150) %><%= sub.content.length > 150 ? '...' : '' %>
+                            </div>
+                          <% } %>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;">
+                          <% if (sub.status === 'graded') { %>
+                            <div style="font-weight:700;color:var(--success);font-size:1.1rem;"><%= sub.grade %>/<%= a.maxPoints %></div>
+                            <div style="font-size:0.7rem;color:var(--text-muted);">Graded</div>
+                          <% } else { %>
+                            <span class="badge badge-<%= sub.status==='late'?'warning':'info' %>" style="display:block;margin-bottom:8px;"><%= sub.status %></span>
+                            <button onclick="openGradeModal('<%= a._id %>','<%= sub._id %>','<%= a.maxPoints %>','<%= a.title %>')"
+                              class="btn btn-sm btn-primary">
+                              <i class="bi-check2-circle"></i> Grade
+                            </button>
+                          <% } %>
+                        </div>
+                      </div>
+                    <% }) %>
+                  </div>
+                <% } else { %>
+                  <div style="color:var(--text-muted);font-size:0.85rem;padding:8px 0;">No submissions yet.</div>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+
+<!-- Create Assignment Modal -->
+<div id="createModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h3 style="font-size:1.2rem;margin:0;">Create Assignment</h3>
+      <button onclick="document.getElementById('createModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);">×</button>
+    </div>
+    <form method="POST" action="/instructor/assignments">
+      <div class="form-group">
+        <label class="form-label">Title *</label>
+        <input type="text" name="title" class="form-control" required placeholder="Assignment title">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Course *</label>
+        <select name="course" class="form-control" required>
+          <option value="">Select Course</option>
+          <% courses.forEach(c => { %><option value="<%= c._id %>"><%= c.title %></option><% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" class="form-control" rows="3" required placeholder="What should students do?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instructions</label>
+        <textarea name="instructions" class="form-control" rows="2" placeholder="Step-by-step guidance..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Due Date *</label>
+          <input type="date" name="dueDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Points</label>
+          <input type="number" name="maxPoints" class="form-control" value="100" min="1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.875rem;">
+          <input type="checkbox" name="allowLateSubmission"> Allow Late Submission
+        </label>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary">Create Assignment</button>
+        <button type="button" onclick="document.getElementById('createModal').style.display='none'" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Grade Modal -->
+<div id="gradeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:440px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h3 style="font-size:1.1rem;margin:0;">Grade Submission</h3>
+      <button onclick="document.getElementById('gradeModal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
+    </div>
+    <div id="gradeModalTitle" style="font-size:0.875rem;color:var(--text-muted);margin-bottom:16px;"></div>
+    <form id="gradeForm" method="POST">
+      <div class="form-group">
+        <label class="form-label">Grade (out of <span id="gradeMax"></span>)</label>
+        <input type="number" name="grade" id="gradeInput" class="form-control" required min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Feedback</label>
+        <textarea name="feedback" class="form-control" rows="3" placeholder="Provide feedback to the student..."></textarea>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary"><i class="bi-check-circle"></i> Submit Grade</button>
+        <button type="button" onclick="document.getElementById('gradeModal').style.display='none'" class="btn btn-outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openGradeModal(assignmentId, submissionId, maxPoints, title) {
+  document.getElementById('gradeForm').action = `/instructor/assignments/${assignmentId}/grade/${submissionId}`;
+  document.getElementById('gradeMax').textContent = maxPoints;
+  document.getElementById('gradeInput').max = maxPoints;
+  document.getElementById('gradeModalTitle').textContent = title;
+  document.getElementById('gradeModal').style.display = 'flex';
+}
+</script>
+</body></html>

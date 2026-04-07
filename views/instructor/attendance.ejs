@@ -1,0 +1,182 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Attendance</h1>
+          <p class="page-subtitle">Record and track student attendance</p>
+        </div>
+        <button onclick="document.getElementById('markModal').style.display='flex'" class="btn btn-primary">
+          <i class="bi-calendar2-check"></i> Mark Attendance
+        </button>
+      </div>
+
+      <!-- Recent Records -->
+      <div class="card">
+        <div class="card-header"><h3 style="font-size:1rem;margin:0;">Recent Attendance Sessions</h3></div>
+        <% if (attendanceRecords.length === 0) { %>
+          <div style="text-align:center;padding:48px;color:var(--text-muted);">
+            <i class="bi-calendar2-x" style="font-size:3rem;display:block;margin-bottom:12px;opacity:0.3;"></i>
+            <p>No attendance records yet. Start marking attendance for your classes.</p>
+          </div>
+        <% } else { %>
+          <div style="overflow-x:auto;">
+            <table class="table">
+              <thead><tr>
+                <th>Date</th><th>Course</th><th>Present</th><th>Absent</th><th>Late</th><th>Total</th>
+              </tr></thead>
+              <tbody>
+                <% attendanceRecords.forEach(r => { %>
+                  <% const present = r.records.filter(x=>x.status==='present').length;
+                     const absent  = r.records.filter(x=>x.status==='absent').length;
+                     const late    = r.records.filter(x=>x.status==='late').length;
+                     const total   = r.records.length;
+                     const pct     = total > 0 ? Math.round(present/total*100) : 0; %>
+                  <tr>
+                    <td><%= r.sessionDate ? new Date(r.sessionDate).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}) : 'N/A' %></td>
+                    <td style="font-weight:500;"><%= r.course?.title %></td>
+                    <td><span class="badge badge-success"><%= present %></span></td>
+                    <td><span class="badge badge-danger"><%= absent %></span></td>
+                    <td><span class="badge badge-warning"><%= late %></span></td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <%= total %>
+                        <div style="background:var(--gray-200);border-radius:99px;height:6px;width:60px;overflow:hidden;">
+                          <div style="width:<%= pct %>%;height:100%;background:var(--success);"></div>
+                        </div>
+                        <span style="font-size:0.75rem;color:var(--text-muted);"><%= pct %>%</span>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+
+<!-- Mark Attendance Modal -->
+<div id="markModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:600px;margin:20px auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h3 style="font-size:1.2rem;margin:0;">📅 Mark Attendance</h3>
+      <button onclick="closeModal()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Course</label>
+      <select id="attCourse" class="form-control" onchange="loadStudents()">
+        <option value="">Select a course...</option>
+        <% courses.forEach(c => { %><option value="<%= c._id %>"><%= c.title %></option><% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" id="attDate" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+    </div>
+
+    <div id="studentList" style="display:none;margin-top:16px;">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:12px;">Students</div>
+      <div id="studentRows"></div>
+    </div>
+
+    <div id="noStudentsMsg" style="display:none;padding:12px;background:var(--gray-100);border-radius:8px;text-align:center;color:var(--text-muted);font-size:0.875rem;margin-top:16px;">
+      <i class="bi-person-x"></i> No students enrolled in this course yet.
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:12px;">
+      <button onclick="submitAttendance()" class="btn btn-primary"><i class="bi-check-circle"></i> Save Attendance</button>
+      <button onclick="closeModal()" class="btn btn-outline">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function closeModal() {
+  document.getElementById('markModal').style.display = 'none';
+}
+
+async function loadStudents() {
+  const courseId = document.getElementById('attCourse').value;
+  const listDiv  = document.getElementById('studentList');
+  const noMsg    = document.getElementById('noStudentsMsg');
+  const rowsDiv  = document.getElementById('studentRows');
+
+  listDiv.style.display = 'none';
+  noMsg.style.display   = 'none';
+  rowsDiv.innerHTML     = '';
+
+  if (!courseId) return;
+
+  try {
+    const res  = await fetch(`/instructor/api/courses/${courseId}/students`);
+    const data = await res.json();
+
+    if (!data.success || data.students.length === 0) {
+      noMsg.style.display = 'block';
+      return;
+    }
+
+    rowsDiv.innerHTML = data.students.map(s => `
+      <div class="att-student-row" data-student-id="${s._id}"
+           style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;
+                    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+          ${s.name.charAt(0).toUpperCase()}
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:0.9rem;">${s.name}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">${s.email}</div>
+        </div>
+        <select class="att-status form-control" style="width:110px;">
+          <option value="present">✅ Present</option>
+          <option value="absent">❌ Absent</option>
+          <option value="late">⏰ Late</option>
+          <option value="excused">📋 Excused</option>
+        </select>
+      </div>
+    `).join('');
+
+    listDiv.style.display = 'block';
+  } catch (err) {
+    noMsg.style.display = 'block';
+    noMsg.innerHTML = '<i class="bi-exclamation-circle"></i> Failed to load students. Please try again.';
+  }
+}
+
+async function submitAttendance() {
+  const courseId = document.getElementById('attCourse').value;
+  const date     = document.getElementById('attDate').value;
+  if (!courseId || !date) { alert('Please select a course and date'); return; }
+
+  const rows = document.querySelectorAll('.att-student-row');
+  if (rows.length === 0) { alert('No students to mark attendance for'); return; }
+
+  const records = Array.from(rows).map(r => ({
+    student: r.dataset.studentId,
+    status:  r.querySelector('.att-status').value
+  }));
+
+  try {
+    const res = await fetch('/instructor/attendance', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ course: courseId, date, records: JSON.stringify(records) })
+    });
+    if (res.ok || res.redirected) {
+      location.reload();
+    } else {
+      alert('Failed to save attendance. Please try again.');
+    }
+  } catch (err) {
+    alert('Network error. Please try again.');
+  }
+}
+</script>
+</body></html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .home-body { margin: 0; background: var(--dark); color: white; font-family: var(--font-body); }
+    .home-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 20px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(15,23,42,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .home-nav .brand { display: flex; align-items: center; gap: 12px; font-size: 1.4rem; font-weight: 700; font-family: var(--font-display); color: white; }
+    .home-nav .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .home-nav .nav-links { display: flex; align-items: center; gap: 24px; }
+    .home-nav .nav-links a { color: rgba(255,255,255,0.7); font-size: .9rem; font-weight: 500; transition: color 0.2s; }
+    .home-nav .nav-links a:hover { color: white; }
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 20px 80px;
+      background: 
+        radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.15) 0%, transparent 60%),
+        var(--dark);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.3);
+      color: #93c5fd;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 24px;
+    }
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p { font-size: 1.25rem; color: rgba(255,255,255,0.65); max-width: 600px; margin: 0 auto 40px; font-weight: 300; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-hero-primary { background: var(--primary); color: white; padding: 16px 36px; border-radius: 12px; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-hero-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(37,99,235,0.4); color: white; }
+    .btn-hero-outline { background: transparent; color: white; padding: 16px 36px; border-radius: 12px; font-size: 1rem; font-weight: 600; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-hero-outline:hover { border-color: white; background: rgba(255,255,255,0.08); color: white; }
+    .features { padding: 100px 60px; }
+    .section-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: #60a5fa; font-weight: 700; text-align: center; margin-bottom: 14px; }
+    .section-title { font-family: var(--font-display); font-size: 2.8rem; font-weight: 700; text-align: center; margin-bottom: 16px; }
+    .section-sub { text-align: center; color: rgba(255,255,255,0.55); font-size: 1.05rem; max-width: 520px; margin: 0 auto 60px; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+    .feature-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.3s;
+    }
+    .feature-card:hover { background: rgba(255,255,255,0.07); transform: translateY(-4px); border-color: rgba(37,99,235,0.4); }
+    .feature-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .feature-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { color: rgba(255,255,255,0.55); font-size: 0.9rem; line-height: 1.6; }
+
+    .home-footer { padding: 40px 60px; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; color: rgba(255,255,255,0.3); font-size: 0.85rem; }
+    @media (max-width: 768px) {
+      .home-nav { padding: 16px 20px; }
+      .hero { padding: 100px 20px 60px; }
+      .features { padding: 60px 20px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.8rem; }
+    }
+  </style>
+</head>
+<body class="home-body">
+
+<!-- Navigation -->
+<nav class="home-nav">
+  <div class="brand">
+    <div class="brand-icon">🎓</div>
+    EduLearn LMS
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+
+    <a href="/auth/login" style="background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.4);color:#93c5fd;padding:8px 20px;border-radius:8px">Login</a>
+    <a href="/auth/register" style="background:var(--primary);color:white;padding:8px 20px;border-radius:8px;font-weight:600">Get Started</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div>
+    <div class="hero-badge">🚀 The Future of Learning is Here</div>
+    <h1>Learn Without<br><span class="gradient-text">Limits</span></h1>
+    <p>A comprehensive Learning Management System that empowers students, instructors, and administrators to achieve educational excellence.</p>
+    <div class="hero-actions">
+      <a href="/auth/register" class="btn-hero-primary">Get Started Free <i class="bi-arrow-right"></i></a>
+      <a href="/auth/login" class="btn-hero-outline">Sign In <i class="bi-box-arrow-in-right"></i></a>
+    </div>
+    <!-- Stats -->
+    <div style="display:flex;gap:48px;justify-content:center;margin-top:56px;padding-top:48px;border-top:1px solid rgba(255,255,255,0.08)">
+      <div style="text-align:center">
+        <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:700;color:#60a5fa">3</div>
+        <div style="font-size:.8rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em">User Roles</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:700;color:#a78bfa">7+</div>
+        <div style="font-size:.8rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em">Core Modules</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:700;color:#34d399">100%</div>
+        <div style="font-size:.8rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em">Open Source</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features" id="features">
+  <div class="section-label">Platform Features</div>
+  <h2 class="section-title">Everything You Need to Learn</h2>
+  <p class="section-sub">A complete suite of tools for modern online education</p>
+  <div class="features-grid">
+    <% [
+      { icon: '📚', title: 'Course Management', desc: 'Create rich course content with modules, videos, PDFs, and text materials organized for optimal learning.' },
+      { icon: '📝', title: 'Assignments & Grading', desc: 'Create assignments with file submissions, set due dates, and provide detailed feedback on student work.' },
+      { icon: '🧠', title: 'Interactive Quizzes', desc: 'Build timed quizzes with multiple question types, automatic grading, and instant results.' },
+      { icon: '📊', title: 'Progress Tracking', desc: 'Real-time progress monitoring with detailed analytics for both students and instructors.' },
+      { icon: '📅', title: 'Attendance System', desc: 'Track session attendance digitally with present, absent, late, and excused statuses.' },
+      { icon: '🏆', title: 'Certificates', desc: 'Automatically generate verifiable certificates upon course completion with unique IDs.' },
+    ].forEach(f => { %>
+    <div class="feature-card">
+      <div class="feature-icon"><%= f.icon %></div>
+      <h3><%= f.title %></h3>
+      <p><%= f.desc %></p>
+    </div>
+    <% }) %>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="padding:80px 20px;text-align:center;background:linear-gradient(135deg,rgba(37,99,235,0.1),rgba(124,58,237,0.1))">
+  <h2 style="font-family:var(--font-display);font-size:2.5rem;font-weight:700;margin-bottom:16px">Ready to Start Learning?</h2>
+  <p style="color:rgba(255,255,255,0.55);margin-bottom:32px;font-size:1.1rem">Join EduLearn today and transform your educational journey.</p>
+  <a href="/auth/register" class="btn-hero-primary" style="margin:0 auto;display:inline-flex">Create Free Account <i class="bi-arrow-right"></i></a>
+</section>
+
+<footer class="home-footer">
+  <p>© 2024 EduLearn LMS. Built with Node.js, Express, MongoDB & ❤️</p>
+</footer>
+
+</body>
+</html>

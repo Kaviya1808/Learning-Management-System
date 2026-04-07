@@ -1,0 +1,78 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Edit User</h1>
+          <p class="page-subtitle"><%= editUser.email %></p>
+        </div>
+        <a href="/admin/users" class="btn btn-outline"><i class="bi-arrow-left"></i> Back to Users</a>
+      </div>
+
+      <div style="max-width:600px;">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,
+                <%= editUser.role==='admin'?'#f59e0b,#d97706':editUser.role==='instructor'?'#10b981,#059669':'#2563eb,#1d4ed8' %>);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2rem;">
+                <%= editUser.name.charAt(0).toUpperCase() %>
+              </div>
+              <div>
+                <div style="font-weight:700;"><%= editUser.name %></div>
+                <div style="font-size:0.8rem;color:var(--text-muted);">Joined <%= new Date(editUser.createdAt).toLocaleDateString() %></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <form method="POST" action="/admin/users/<%= editUser._id %>/edit">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" name="name" class="form-control" value="<%= editUser.name %>" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email *</label>
+                  <input type="email" name="email" class="form-control" value="<%= editUser.email %>" required>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group">
+                  <label class="form-label">Role</label>
+                  <select name="role" class="form-control">
+                    <option value="student" <%= editUser.role==='student'?'selected':'' %>>Student</option>
+                    <option value="instructor" <%= editUser.role==='instructor'?'selected':'' %>>Instructor</option>
+                    <option value="admin" <%= editUser.role==='admin'?'selected':'' %>>Admin</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone</label>
+                  <input type="text" name="phone" class="form-control" value="<%= editUser.phone || '' %>">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Bio</label>
+                <textarea name="bio" class="form-control" rows="3"><%= editUser.bio || '' %></textarea>
+              </div>
+              <div class="form-group">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                  <input type="checkbox" name="isActive" <%= editUser.isActive ? 'checked' : '' %> style="width:16px;height:16px;">
+                  <span style="font-weight:600;font-size:0.875rem;">Account is Active</span>
+                </label>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;margin-left:26px;">Unchecking will prevent this user from logging in.</div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <button type="submit" class="btn btn-primary"><i class="bi-check2"></i> Save Changes</button>
+                <a href="/admin/users" class="btn btn-outline">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

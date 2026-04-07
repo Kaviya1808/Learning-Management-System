@@ -1,0 +1,157 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <!-- Welcome Banner -->
+      <div style="background:linear-gradient(135deg,#065f46,#0d9488,#0891b2);border-radius:16px;padding:28px 32px;margin-bottom:24px;color:#fff;position:relative;overflow:hidden;">
+        <div style="position:absolute;right:-10px;top:-10px;width:150px;height:150px;background:rgba(255,255,255,0.06);border-radius:50%;"></div>
+        <h1 style="font-family:var(--font-display);font-size:1.8rem;margin-bottom:4px;">Instructor Dashboard</h1>
+        <p style="opacity:0.8;margin-bottom:20px;">Hello, <%= user.name %>. Here's how your courses are performing.</p>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.totalCourses %></div>
+            <div style="opacity:0.75;font-size:0.8rem;">Total Courses</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.publishedCourses %></div>
+            <div style="opacity:0.75;font-size:0.8rem;">Published</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;">
+            <div style="font-size:1.8rem;font-weight:700;"><%= stats.totalStudents %></div>
+            <div style="opacity:0.75;font-size:0.8rem;">Total Students</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px 20px;">
+            <div style="font-size:1.8rem;font-weight:700;color:<%= stats.pendingGrading > 0 ? '#fbbf24' : '#fff' %>"><%= stats.pendingGrading %></div>
+            <div style="opacity:0.75;font-size:0.8rem;">Pending Grading</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+        <!-- My Courses -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:1rem;margin:0;">My Courses</h3>
+            <a href="/instructor/courses/new" class="btn btn-sm btn-primary"><i class="bi-plus"></i> New Course</a>
+          </div>
+          <div style="padding:0;">
+            <% if (courses.length === 0) { %>
+              <div style="text-align:center;padding:40px;color:var(--text-muted);">
+                <p>No courses yet.</p>
+                <a href="/instructor/courses/new" class="btn btn-primary" style="margin-top:8px;">Create Your First Course</a>
+              </div>
+            <% } else { %>
+              <% courses.slice(0,5).forEach(c => { %>
+                <div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);">
+                  <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">
+                    <%= c.category==='Technology'?'💻':c.category==='Business'?'📊':c.category==='Design'?'🎨':'📚' %>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-weight:600;font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= c.title %></div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);"><%= c.enrolledCount %> students</div>
+                  </div>
+                  <span class="badge badge-<%= c.status==='published'?'success':c.status==='draft'?'secondary':'warning' %>" style="font-size:0.7rem;"><%= c.status %></span>
+                </div>
+              <% }) %>
+              <a href="/instructor/courses" style="display:block;text-align:center;padding:12px;font-size:0.8rem;color:var(--primary);">View All Courses →</a>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Recent Enrollments -->
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:1rem;margin:0;">Recent Enrollments</h3></div>
+          <div style="padding:0;">
+            <% if (recentEnrollments.length === 0) { %>
+              <div style="text-align:center;padding:40px;color:var(--text-muted);">No enrollments yet.</div>
+            <% } else { %>
+              <% recentEnrollments.forEach(en => { %>
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);">
+                  <div style="width:36px;height:36px;background:linear-gradient(135deg,#7c3aed,#2563eb);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                    <%= en.student?.name?.charAt(0)?.toUpperCase() || '?' %>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:0.875rem;font-weight:600;"><%= en.student?.name %></div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);"><%= new Date(en.enrolledAt).toLocaleDateString() %></div>
+                  </div>
+                  <div style="background:var(--gray-200);border-radius:99px;width:60px;height:6px;overflow:hidden;">
+                    <div style="width:<%= en.progress %>%;height:100%;background:var(--primary);"></div>
+                  </div>
+                  <span style="font-size:0.75rem;color:var(--primary);font-weight:600;"><%= en.progress %>%</span>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Grading Alert -->
+      <% if (stats.pendingGrading > 0) { %>
+        <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fbbf24;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+          <i class="bi-exclamation-triangle-fill" style="font-size:1.5rem;color:#f59e0b;"></i>
+          <div style="flex:1;">
+            <strong>You have <%= stats.pendingGrading %> submission(s) awaiting grading.</strong>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-top:2px;">Students are waiting for your feedback.</p>
+          </div>
+          <a href="/instructor/assignments" class="btn btn-primary">Grade Now</a>
+        </div>
+      <% } %>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <!-- Recent Assignments -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:1rem;margin:0;">Recent Assignments</h3>
+            <a href="/instructor/assignments" class="btn btn-sm btn-outline">View All</a>
+          </div>
+          <div style="padding:0;">
+            <% assignments.forEach(a => { %>
+              <div style="padding:12px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:0.875rem;font-weight:600;"><%= a.title %></div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">Due: <%= new Date(a.dueDate).toLocaleDateString() %></div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.75rem;color:var(--text-muted);"><%= a.submissions.length %> submitted</div>
+                  <% const pending = a.submissions.filter(s=>s.status==='submitted').length; %>
+                  <% if (pending > 0) { %><span class="badge badge-warning" style="font-size:0.7rem;"><%= pending %> pending</span><% } %>
+                </div>
+              </div>
+            <% }) %>
+            <% if (assignments.length === 0) { %>
+              <div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.875rem;">No assignments yet.</div>
+            <% } %>
+          </div>
+        </div>
+        <!-- Recent Quizzes -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:1rem;margin:0;">Recent Quizzes</h3>
+            <a href="/instructor/quizzes" class="btn btn-sm btn-outline">View All</a>
+          </div>
+          <div style="padding:0;">
+            <% quizzes.forEach(q => { %>
+              <div style="padding:12px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:0.875rem;font-weight:600;"><%= q.title %></div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);"><%= q.questions?.length %> questions · <%= q.duration %>min</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.75rem;color:var(--text-muted);"><%= q.attempts?.length || 0 %> attempts</div>
+                  <span class="badge <%= q.isPublished ? 'badge-success' : 'badge-secondary' %>" style="font-size:0.7rem;"><%= q.isPublished ? 'Published' : 'Draft' %></span>
+                </div>
+              </div>
+            <% }) %>
+            <% if (quizzes.length === 0) { %>
+              <div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.875rem;">No quizzes yet.</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

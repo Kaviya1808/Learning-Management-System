@@ -1,0 +1,74 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <h1 class="page-title">My Attendance</h1>
+        <p class="page-subtitle">Track your attendance across all courses</p>
+      </div>
+
+      <!-- Per-course summary -->
+      <% if (summary.length > 0) { %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:24px;">
+        <% summary.forEach(s => { %>
+          <% const pct = s.total > 0 ? Math.round(s.present/s.total*100) : 0; %>
+          <div class="card">
+            <div class="card-body">
+              <div style="font-weight:600;font-size:0.9rem;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= s.title %></div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:52px;height:52px;border-radius:50%;background:conic-gradient(
+                  <%= pct >= 75 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)' %> <%= pct*3.6 %>deg, var(--gray-200) 0deg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;position:relative;">
+                  <div style="width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;"><%= pct %>%</div>
+                </div>
+                <div>
+                  <div style="font-size:0.8rem;color:var(--text-muted);"><%= s.present %> / <%= s.total %> classes</div>
+                  <span class="badge <%= pct >= 75 ? 'badge-success' : pct >= 50 ? 'badge-warning' : 'badge-danger' %>" style="font-size:0.7rem;margin-top:4px;">
+                    <%= pct >= 75 ? 'Good Standing' : pct >= 50 ? 'At Risk' : 'Below Threshold' %>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+      <% } %>
+
+      <!-- Detailed Records -->
+      <div class="card">
+        <div class="card-header"><h3 style="font-size:1rem;margin:0;">Attendance Records</h3></div>
+        <% if (records.length === 0) { %>
+          <div style="text-align:center;padding:48px;color:var(--text-muted);">
+            <i class="bi-calendar2-x" style="font-size:3rem;display:block;margin-bottom:12px;opacity:0.3;"></i>
+            <p>No attendance records yet.</p>
+          </div>
+        <% } else { %>
+          <div style="overflow-x:auto;">
+            <table class="table">
+              <thead><tr>
+                <th>Date</th><th>Course</th><th>Status</th><th>Note</th>
+              </tr></thead>
+              <tbody>
+                <% records.forEach(r => { %>
+                  <tr>
+                    <td><%= new Date(r.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) %></td>
+                    <td><%= r.course?.title %></td>
+                    <td>
+                      <span class="badge <%= r.myRecord.status==='present'?'badge-success':r.myRecord.status==='absent'?'badge-danger':'badge-warning' %>">
+                        <%= r.myRecord.status.charAt(0).toUpperCase() + r.myRecord.status.slice(1) %>
+                      </span>
+                    </td>
+                    <td style="color:var(--text-muted);font-size:0.875rem;"><%= r.myRecord.note || '—' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+</body></html>

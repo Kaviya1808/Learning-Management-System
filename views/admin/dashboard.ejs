@@ -1,0 +1,130 @@
+<%- include('../shared/head') %>
+<div class="layout">
+  <%- include('../shared/sidebar') %>
+  <div class="main-content">
+    <%- include('../shared/topbar') %>
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Admin Dashboard</h1>
+          <p class="page-subtitle">System overview and management</p>
+        </div>
+        <div style="display:flex;gap:12px">
+          <a href="/admin/users" class="btn btn-outline"><i class="bi-people"></i> Manage Users</a>
+          <a href="/admin/reports" class="btn btn-primary"><i class="bi-bar-chart"></i> Reports</a>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <div class="card" style="padding:20px;border-left:4px solid var(--primary);">
+          <div style="font-size:2rem;font-weight:700;color:var(--primary);"><%= stats.totalUsers %></div>
+          <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;"><i class="bi-people-fill"></i> Total Users</div>
+        </div>
+        <div class="card" style="padding:20px;border-left:4px solid var(--success);">
+          <div style="font-size:2rem;font-weight:700;color:var(--success);"><%= stats.totalCourses %></div>
+          <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;"><i class="bi-journal-bookmark-fill"></i> Total Courses</div>
+        </div>
+        <div class="card" style="padding:20px;border-left:4px solid var(--accent);">
+          <div style="font-size:2rem;font-weight:700;color:var(--accent);"><%= stats.totalEnrollments %></div>
+          <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;"><i class="bi-person-check-fill"></i> Enrollments</div>
+        </div>
+        <div class="card" style="padding:20px;border-left:4px solid var(--secondary);">
+          <div style="font-size:2rem;font-weight:700;color:var(--secondary);"><%= stats.totalCertificates %></div>
+          <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;"><i class="bi-award-fill"></i> Certificates</div>
+        </div>
+      </div>
+
+      <!-- Users by Role + Enrollment Trend -->
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:24px;margin-bottom:24px;">
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:1rem;margin:0;">Users by Role</h3></div>
+          <div class="card-body">
+            <% const roleColors = {admin:'var(--accent)',instructor:'var(--success)',student:'var(--primary)'}; %>
+            <% usersByRole.forEach(r => { %>
+              <div style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.875rem;margin-bottom:4px;">
+                  <span style="text-transform:capitalize;font-weight:600;"><%= r._id %></span>
+                  <strong><%= r.count %></strong>
+                </div>
+                <div style="background:var(--gray-200);border-radius:99px;height:8px;overflow:hidden;">
+                  <div style="width:<%= stats.totalUsers > 0 ? Math.round(r.count/stats.totalUsers*100) : 0 %>%;height:100%;background:<%= roleColors[r._id] || 'var(--primary)' %>;border-radius:99px;"></div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:1rem;margin:0;">Enrollment Trend</h3></div>
+          <div class="card-body"><canvas id="trendChart" height="160"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <!-- Recent Users -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:1rem;margin:0;">Recent Users</h3>
+            <a href="/admin/users" class="btn btn-sm btn-outline">View All</a>
+          </div>
+          <div style="padding:0;">
+            <% recentUsers.forEach(u => { %>
+              <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.8rem;flex-shrink:0;">
+                  <%= u.name.charAt(0).toUpperCase() %>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:0.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= u.name %></div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);"><%= u.email %></div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+                  <span class="badge badge-<%= u.role==='admin'?'warning':u.role==='instructor'?'success':'info' %>" style="font-size:0.65rem;"><%= u.role %></span>
+                  <span class="badge <%= u.isActive ? 'badge-success' : 'badge-danger' %>" style="font-size:0.65rem;"><%= u.isActive ? 'Active' : 'Inactive' %></span>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Recent Courses -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:1rem;margin:0;">Recent Courses</h3>
+            <a href="/admin/courses" class="btn btn-sm btn-outline">View All</a>
+          </div>
+          <div style="padding:0;">
+            <% recentCourses.forEach(c => { %>
+              <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);">
+                <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
+                  <%= c.category==='Technology'?'💻':c.category==='Business'?'📊':c.category==='Design'?'🎨':'📚' %>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:0.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= c.title %></div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">by <%= c.instructor && c.instructor.name %></div>
+                </div>
+                <span class="badge badge-<%= c.status==='published'?'success':c.status==='draft'?'secondary':'warning' %>" style="font-size:0.65rem;flex-shrink:0;"><%= c.status %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <%- include('../shared/footer') %>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const trend = <%- JSON.stringify(enrollmentTrend) %>;
+const mns = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+new Chart(document.getElementById('trendChart'), {
+  type:'bar',
+  data: {
+    labels: trend.length ? trend.map(d=>mns[d._id.month-1]+' '+d._id.year) : ['No data'],
+    datasets:[{ label:'Enrollments', data: trend.length ? trend.map(d=>d.count) : [0],
+      backgroundColor:'rgba(37,99,235,0.7)', borderRadius:6 }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
+});
+</script>
+</body></html>
